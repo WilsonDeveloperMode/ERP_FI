@@ -5,57 +5,68 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 ThemeData buildAppTheme() {
-  final baseTextTheme = GoogleFonts.interTextTheme();
+  // DM Sans: the font francisinterior.com uses. Rounded and easy to read.
+  final baseTextTheme = GoogleFonts.dmSansTextTheme().apply(
+    bodyColor: AppColors.textPrimary,
+    displayColor: AppColors.ink,
+  );
   final textTheme = baseTextTheme.copyWith(
-    headlineLarge: GoogleFonts.playfairDisplay(
-      fontSize: 52,
+    headlineLarge: GoogleFonts.dmSans(
+      fontSize: 44,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
-      height: 1.02,
+      height: 1.1,
+      letterSpacing: -1.0,
+    ),
+    headlineMedium: GoogleFonts.dmSans(
+      fontSize: 28,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.2,
       letterSpacing: -0.6,
     ),
-    headlineMedium: GoogleFonts.playfairDisplay(
-      fontSize: 30,
+    headlineSmall: GoogleFonts.dmSans(
+      fontSize: 22,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
-      height: 1.15,
+      letterSpacing: -0.4,
     ),
-    headlineSmall: GoogleFonts.playfairDisplay(
-      fontSize: 24,
-      fontWeight: FontWeight.w700,
-      color: AppColors.ink,
-    ),
-    titleLarge: GoogleFonts.inter(
-      fontSize: 18,
+    titleLarge: GoogleFonts.dmSans(
+      fontSize: 17,
       fontWeight: FontWeight.w600,
       color: AppColors.ink,
-      letterSpacing: -0.1,
+      letterSpacing: -0.2,
     ),
-    titleMedium: GoogleFonts.inter(
-      fontSize: 16,
+    titleMedium: GoogleFonts.dmSans(
+      fontSize: 15,
       fontWeight: FontWeight.w600,
       color: AppColors.ink,
-      letterSpacing: 0.15,
     ),
-    bodyLarge: GoogleFonts.inter(
+    titleSmall: GoogleFonts.dmSans(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.ink,
+    ),
+    bodyLarge: GoogleFonts.dmSans(
       fontSize: 15,
       color: AppColors.textPrimary,
-      height: 1.55,
+      height: 1.5,
     ),
-    bodyMedium: GoogleFonts.inter(
+    bodyMedium: GoogleFonts.dmSans(
       fontSize: 14,
       color: AppColors.textSecondary,
       height: 1.45,
     ),
-    labelLarge: GoogleFonts.inter(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.2,
+    bodySmall: GoogleFonts.dmSans(
+      fontSize: 12.5,
+      color: AppColors.textSecondary,
+      height: 1.4,
     ),
-    labelMedium: GoogleFonts.inter(
-      fontSize: 12,
+    labelLarge: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
+    labelMedium: GoogleFonts.dmSans(
+      fontSize: 11.5,
       fontWeight: FontWeight.w600,
-      letterSpacing: 0.6,
+      letterSpacing: 0.8,
       color: AppColors.textSecondary,
     ),
   );
@@ -78,10 +89,12 @@ ThemeData buildAppTheme() {
     textTheme: textTheme,
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.appBar,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.ink,
       toolbarHeight: 64,
+      shape: Border(bottom: BorderSide(color: AppColors.border)),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
@@ -102,19 +115,19 @@ ThemeData buildAppTheme() {
       columnSpacing: 28,
       dividerThickness: 0.6,
       headingRowColor: const WidgetStatePropertyAll(AppColors.surfaceTint),
-      headingTextStyle: GoogleFonts.inter(
+      headingTextStyle: GoogleFonts.dmSans(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.4,
         color: AppColors.textSecondary,
       ),
-      dataTextStyle: GoogleFonts.inter(fontSize: 14, color: AppColors.ink),
+      dataTextStyle: GoogleFonts.dmSans(fontSize: 14, color: AppColors.ink),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      titleTextStyle: GoogleFonts.playfairDisplay(
+      titleTextStyle: GoogleFonts.dmSans(
         fontSize: 22,
         fontWeight: FontWeight.w700,
         color: AppColors.ink,
@@ -124,7 +137,7 @@ ThemeData buildAppTheme() {
       behavior: SnackBarBehavior.floating,
       shape: roundedShape,
       backgroundColor: AppColors.ink,
-      contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+      contentTextStyle: GoogleFonts.dmSans(color: Colors.white, fontSize: 14),
       width: 440,
     ),
     tooltipTheme: TooltipThemeData(
@@ -132,7 +145,7 @@ ThemeData buildAppTheme() {
         color: AppColors.ink.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(8),
       ),
-      textStyle: GoogleFonts.inter(color: Colors.white, fontSize: 12),
+      textStyle: GoogleFonts.dmSans(color: Colors.white, fontSize: 12),
       waitDuration: const Duration(milliseconds: 400),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -140,7 +153,7 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 6,
       shape: roundedShape,
-      textStyle: GoogleFonts.inter(fontSize: 14, color: AppColors.ink),
+      textStyle: GoogleFonts.dmSans(fontSize: 14, color: AppColors.ink),
     ),
     dropdownMenuTheme: const DropdownMenuThemeData(
       menuStyle: MenuStyle(
@@ -181,8 +194,8 @@ ThemeData buildAppTheme() {
       filled: true,
       fillColor: AppColors.surfaceTint,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      hintStyle: GoogleFonts.inter(color: AppColors.secondary, fontSize: 14),
-      labelStyle: GoogleFonts.inter(
+      hintStyle: GoogleFonts.dmSans(color: AppColors.secondary, fontSize: 14),
+      labelStyle: GoogleFonts.dmSans(
         color: AppColors.textPrimary,
         fontSize: 14,
         fontWeight: FontWeight.w500,
@@ -215,14 +228,20 @@ ThemeData buildAppTheme() {
         disabledBackgroundColor: AppColors.border,
         shape: roundedShape,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.dmSans(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.ink,
         shape: roundedShape,
-        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.dmSans(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -231,7 +250,10 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.border),
         shape: roundedShape,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.dmSans(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -246,7 +268,7 @@ ThemeData buildAppTheme() {
         borderRadius: BorderRadius.circular(999),
         side: const BorderSide(color: AppColors.border),
       ),
-      labelStyle: GoogleFonts.inter(
+      labelStyle: GoogleFonts.dmSans(
         color: AppColors.textPrimary,
         fontSize: 12,
         fontWeight: FontWeight.w600,

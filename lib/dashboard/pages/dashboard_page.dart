@@ -25,6 +25,9 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
+
+  /// Desktop only: sidebar shrunk to an icon rail.
+  bool _sidebarCollapsed = false;
   String? _pendingContractId;
   String? _pendingAction;
 
@@ -91,12 +94,24 @@ class _DashboardPageState extends State<DashboardPage> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         leading: isWide
-            ? null
+            ? IconButton(
+                tooltip: _sidebarCollapsed ? 'Show menu' : 'Hide menu',
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    _sidebarCollapsed
+                        ? Icons.menu_rounded
+                        : Icons.menu_open_rounded,
+                    key: ValueKey(_sidebarCollapsed),
+                  ),
+                ),
+                onPressed: () =>
+                    setState(() => _sidebarCollapsed = !_sidebarCollapsed),
+              )
             : Builder(
                 builder: (context) => IconButton(
                   tooltip: 'Menu',
                   icon: const Icon(Icons.menu_rounded),
-                  color: Colors.white,
                   onPressed: () => Scaffold.of(context).openDrawer(),
                 ),
               ),
@@ -107,9 +122,6 @@ class _DashboardPageState extends State<DashboardPage> {
             'assets/images/francis-interior-icon.png',
             height: 44,
             fit: BoxFit.contain,
-            // The logo's own tan is too faint on the brown bar.
-            color: AppColors.heroTop,
-            colorBlendMode: BlendMode.srcIn,
           ),
         ),
         actions: [
@@ -189,8 +201,10 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     return Row(
       children: [
-        SizedBox(
-          width: 260,
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          width: _sidebarCollapsed ? 76 : 264,
           child: Material(color: AppColors.sidebar, child: sidebar),
         ),
         Expanded(child: scaffold),
@@ -425,15 +439,15 @@ class _ConnectionStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOnline ? const Color(0xFF9FD3A8) : const Color(0xFFE1A4A4);
+    final color = isOnline ? AppColors.success : AppColors.danger;
     final label = isOnline ? 'Online' : 'Offline';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
@@ -447,7 +461,7 @@ class _ConnectionStatusChip extends StatelessWidget {
             label,
             style: Theme.of(
               context,
-            ).textTheme.labelLarge?.copyWith(color: Colors.white),
+            ).textTheme.labelLarge?.copyWith(color: color),
           ),
         ],
       ),

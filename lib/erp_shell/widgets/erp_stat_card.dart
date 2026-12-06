@@ -26,7 +26,7 @@ class ErpStatCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: Colors.white,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -34,6 +34,7 @@ class ErpStatCard extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
             boxShadow: const [
@@ -74,11 +75,7 @@ class ErpStatCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontFamily: theme.textTheme.titleLarge?.fontFamily,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.headlineSmall?.copyWith(fontSize: 26),
                 ),
               ),
               if (caption != null) ...[
@@ -116,9 +113,13 @@ class ErpStatGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = 16.0;
-        final columns = (constraints.maxWidth / (minTileWidth + gap))
+        final maxColumns = (constraints.maxWidth / (minTileWidth + gap))
             .floor()
             .clamp(1, children.length);
+        // Spread tiles evenly over rows: 5 tiles on a 4-wide screen
+        // become 3 + 2 instead of 4 + 1.
+        final rows = (children.length / maxColumns).ceil();
+        final columns = (children.length / rows).ceil();
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
