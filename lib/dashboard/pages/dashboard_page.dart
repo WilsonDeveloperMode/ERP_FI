@@ -5,10 +5,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:erp_fi/auth/data/session_controller.dart';
+import 'package:erp_fi/commissions/pages/commission_page.dart';
 import 'package:erp_fi/contracts/pages/contract_workspace_page.dart';
 import 'package:erp_fi/customers/pages/customer_page.dart';
-import 'package:erp_fi/erp_shell/data/erp_sample_data.dart';
-import 'package:erp_fi/erp_shell/pages/placeholder_workspace_page.dart';
+import 'package:erp_fi/erp_shell/data/erp_menu.dart';
+import 'package:erp_fi/erp_shell/pages/coming_soon_page.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_sidebar.dart';
 import 'package:erp_fi/payments/pages/payment_workspace_page.dart';
 import 'package:erp_fi/theme/app_colors.dart';
@@ -23,6 +25,11 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
+  String? _pendingContractId;
+  String? _pendingAction;
+
+  /// Bumped when navigating with new arguments so the page rebuilds fresh.
+  int _sectionVersion = 0;
   final GlobalKey _profileMenuKey = GlobalKey();
   late final Connectivity _connectivity;
   late final ImagePicker _imagePicker;
@@ -58,71 +65,72 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final selectedItem = erpMenuItems[_selectedIndex];
-    final showCenteredSectionTitle = selectedItem.id == 'customer';
+    final session = SessionScope.of(context);
+    final profile = session.profile!;
+    final isWide = MediaQuery.sizeOf(context).width >= 1100;
 
-    return Scaffold(
+    final sidebar = ErpSidebar(
+      selectedIndex: _selectedIndex,
+      items: erpMenuItems,
+      onSelect: _selectIndex,
+      profile: profile,
+      onSignOut: session.signOut,
+      inDrawer: !isWide,
+    );
+
+    final scaffold = Scaffold(
       backgroundColor: AppColors.canvas,
-      drawer: Drawer(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        child: ErpSidebar(
-          selectedIndex: _selectedIndex,
-          items: erpMenuItems,
-          onSelect: _selectIndex,
-        ),
-      ),
+      drawer: isWide
+          ? null
+          : Drawer(
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              child: sidebar,
+            ),
       appBar: AppBar(
-        centerTitle: showCenteredSectionTitle,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Icons.menu_rounded),
-            onPressed: () => Scaffold.of(context).openDrawer(),
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        leading: isWide
+            ? null
+            : Builder(
+                builder: (context) => IconButton(
+                  tooltip: 'Menu',
+                  icon: const Icon(Icons.menu_rounded),
+                  color: Colors.white,
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                ),
+              ),
+        title: Semantics(
+          label: 'Francis Interior',
+          image: true,
+          child: Image.asset(
+            'assets/images/francis-interior-icon.png',
+            height: 44,
+            fit: BoxFit.contain,
+            // The logo's own tan is too faint on the brown bar.
+            color: AppColors.heroTop,
+            colorBlendMode: BlendMode.srcIn,
           ),
         ),
-        title: showCenteredSectionTitle
-            ? Text(
-                selectedItem.label,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(color: Colors.white),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Francis Interior ERP',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: Colors.white),
-                  ),
-                  Text(
-                    selectedItem.label,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.72),
-                    ),
-                  ),
-                ],
-              ),
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-          _ConnectionStatusChip(isOnline: _isOnline),
+          if (!_isOnline) const _ConnectionStatusChip(isOnline: false),
           const SizedBox(width: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: InkWell(
-              key: _profileMenuKey,
-              borderRadius: BorderRadius.circular(999),
-              onTap: _openProfileActions,
-              child: _ProfileAvatar(
-                imageBytes: _profileImageBytes,
-                radius: 16,
+            child: Tooltip(
+              message: 'Account',
+              child: InkWell(
+                key: _profileMenuKey,
+                borderRadius: BorderRadius.circular(999),
+                onTap: _openProfileActions,
+                child: _ProfileAvatar(
+                  imageBytes: _profileImageBytes,
+                  radius: 17,
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
         ],
       ),
       body: SafeArea(
@@ -135,62 +143,158 @@ class _DashboardPageState extends State<DashboardPage> {
               colors: [AppColors.heroTop, AppColors.canvas],
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: _buildBody(selectedItem.id),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1360),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isWide ? 32 : 16,
+                  isWide ? 28 : 18,
+                  isWide ? 32 : 16,
+                  isWide ? 24 : 12,
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [...previous, ?current],
+                  ),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.015),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey('${selectedItem.id}-$_sectionVersion'),
+                    child: _buildBody(selectedItem.id),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
+    );
+
+    if (!isWide) {
+      return scaffold;
+    }
+    return Row(
+      children: [
+        SizedBox(
+          width: 260,
+          child: Material(color: AppColors.sidebar, child: sidebar),
+        ),
+        Expanded(child: scaffold),
+      ],
     );
   }
 
   Widget _buildBody(String sectionId) {
     return switch (sectionId) {
-      'dashboard' => const DashboardOverviewPage(),
+      'dashboard' => DashboardOverviewPage(onNavigate: _navigate),
       'customer' => const CustomerPage(),
-      'contract' => const ContractWorkspacePage(),
-      'payment' => const PaymentWorkspacePage(),
-      'commission' => const PlaceholderWorkspacePage(
-        title: 'Commission Management',
-        description:
-            'Assign staff commission percentages, connect them to contracts, and track payout completion.',
+      'contract' => ContractWorkspacePage(
+        startWithCreate: _pendingAction == 'new-contract',
       ),
-      'materials' => const PlaceholderWorkspacePage(
+      'payment' => PaymentWorkspacePage(initialContractId: _pendingContractId),
+      'commission' => const CommissionPage(),
+      'materials' => const ComingSoonPage(
         title: 'Material Management',
         description:
-            'Define project material requirements before procurement or stock usage.',
+            'List the materials each contract needs, such as boards, glass '
+            'and hardware, before they are taken from stock or ordered.',
+        phase: 'Phase 2',
+        features: [
+          'Material list per contract',
+          'Check against warehouse stock',
+          'Send shortages to a purchase order',
+        ],
       ),
-      'inventory' => const PlaceholderWorkspacePage(
-        title: 'Inventory Management',
+      'inventory' => const ComingSoonPage(
+        title: 'Inventory',
         description:
-            'Check warehouse stock, reserve materials, and monitor stock movement by project.',
+            'See warehouse stock, reserve materials for projects and track '
+            'every movement in and out.',
+        phase: 'Phase 2',
+        features: [
+          'Stock levels by material',
+          'Reserve stock for a contract',
+          'Stock movement history',
+        ],
       ),
-      'purchase_order' => const PlaceholderWorkspacePage(
-        title: 'Purchase Order Management',
+      'purchase_order' => const ComingSoonPage(
+        title: 'Purchase Orders',
         description:
-            'Create supplier purchase orders when required materials are unavailable in stock.',
+            'Order missing materials from suppliers, approve the order and '
+            'update stock when the goods arrive.',
+        phase: 'Phase 2',
+        features: [
+          'Create a PO from missing materials',
+          'PO approval',
+          'Receive goods and update stock',
+        ],
       ),
-      'logistics' => const PlaceholderWorkspacePage(
+      'logistics' => const ComingSoonPage(
         title: 'Logistics & Delivery',
         description:
-            'Plan delivery schedules, installation dates, and final project handover.',
+            'Plan deliveries and installation, and follow each project to '
+            'handover.',
+        phase: 'Phase 3',
+        features: [
+          'Delivery schedule',
+          'Installation progress',
+          'Project completion',
+        ],
       ),
-      'reports' => const PlaceholderWorkspacePage(
-        title: 'Reports & Monitoring',
+      'reports' => const ComingSoonPage(
+        title: 'Reports',
         description:
-            'View project health, payment performance, revenue movement, and completion tracking.',
+            'Revenue, collections, commission and project performance over '
+            'time.',
+        phase: 'Phase 3',
+        features: [
+          'Monthly revenue and collections',
+          'Commission by staff',
+          'Export to Excel or PDF',
+        ],
       ),
-      _ => const PlaceholderWorkspacePage(
+      _ => const ComingSoonPage(
         title: 'Settings',
-        description:
-            'Configure system preferences, account roles, and workflow defaults.',
+        description: 'Manage staff accounts, roles and company preferences.',
+        phase: 'Phase 3',
+        features: ['Add staff and set roles', 'Company details', 'Preferences'],
       ),
     };
+  }
+
+  /// Opens another section from the dashboard, optionally with a contract.
+  void _navigate(String sectionId, {String? contractId, String? action}) {
+    final index = erpMenuItems.indexWhere((item) => item.id == sectionId);
+    if (index < 0) {
+      return;
+    }
+    setState(() {
+      _selectedIndex = index;
+      _pendingContractId = contractId;
+      _pendingAction = action;
+      _sectionVersion++;
+    });
   }
 
   void _selectIndex(int index) {
     setState(() {
       _selectedIndex = index;
+      _pendingContractId = null;
+      _pendingAction = null;
     });
   }
 
@@ -206,6 +310,8 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _openProfileActions() async {
+    final session = SessionScope.of(context);
+    final profile = session.profile!;
     final renderBox =
         _profileMenuKey.currentContext?.findRenderObject() as RenderBox?;
     final overlay =
@@ -255,8 +361,18 @@ class _DashboardPageState extends State<DashboardPage> {
                 width: cardWidth,
                 child: _ProfileActionCard(
                   imageBytes: _profileImageBytes,
+                  name: profile.displayName,
+                  subtitle: [
+                    profile.role.label,
+                    if (profile.department?.isNotEmpty ?? false)
+                      profile.department!,
+                  ].join(' · '),
                   onEditPhoto: _pickProfileImage,
                   onClose: () => Navigator.of(dialogContext).pop(),
+                  onSignOut: () {
+                    Navigator.of(dialogContext).pop();
+                    session.signOut();
+                  },
                 ),
               ),
             ],
@@ -340,10 +456,7 @@ class _ConnectionStatusChip extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.imageBytes,
-    required this.radius,
-  });
+  const _ProfileAvatar({required this.imageBytes, required this.radius});
 
   final Uint8List? imageBytes;
   final double radius;
@@ -355,11 +468,7 @@ class _ProfileAvatar extends StatelessWidget {
       backgroundColor: AppColors.primary,
       backgroundImage: imageBytes != null ? MemoryImage(imageBytes!) : null,
       child: imageBytes == null
-          ? Icon(
-              Icons.person_rounded,
-              size: radius,
-              color: Colors.white,
-            )
+          ? Icon(Icons.person_rounded, size: radius, color: Colors.white)
           : null,
     );
   }
@@ -368,13 +477,19 @@ class _ProfileAvatar extends StatelessWidget {
 class _ProfileActionCard extends StatelessWidget {
   const _ProfileActionCard({
     required this.imageBytes,
+    required this.name,
+    required this.subtitle,
     required this.onEditPhoto,
     required this.onClose,
+    required this.onSignOut,
   });
 
   final Uint8List? imageBytes;
+  final String name;
+  final String subtitle;
   final VoidCallback onEditPhoto;
   final VoidCallback onClose;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +548,7 @@ class _ProfileActionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Account',
+                      name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: AppColors.ink,
                         fontSize: 22,
@@ -441,7 +556,7 @@ class _ProfileActionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Manage your account actions here.',
+                      subtitle,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -474,7 +589,7 @@ class _ProfileActionCard extends StatelessWidget {
               _ProfileActionButton(
                 label: 'Sign Out',
                 icon: Icons.logout_rounded,
-                onTap: onClose,
+                onTap: onSignOut,
               ),
             ],
           ),

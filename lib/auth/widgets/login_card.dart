@@ -8,6 +8,7 @@ class LoginCard extends StatelessWidget {
     required this.passwordController,
     required this.obscurePassword,
     required this.onTogglePassword,
+    this.isBusy = false,
     required this.onLogin,
     super.key,
   });
@@ -17,6 +18,7 @@ class LoginCard extends StatelessWidget {
   final bool obscurePassword;
   final VoidCallback onTogglePassword;
   final VoidCallback onLogin;
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +51,8 @@ class LoginCard extends StatelessWidget {
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-              labelText: 'Username',
-              hintText: 'Enter your username',
+              labelText: 'Email',
+              hintText: 'name@company.com',
               prefixIcon: Icon(Icons.person_outline_rounded),
             ),
           ),
@@ -58,6 +60,7 @@ class LoginCard extends StatelessWidget {
           TextField(
             controller: passwordController,
             obscureText: obscurePassword,
+            onSubmitted: (_) => isBusy ? null : onLogin(),
             decoration: InputDecoration(
               labelText: 'Password',
               hintText: 'Enter your password',
@@ -76,17 +79,26 @@ class LoginCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: onLogin,
+              onPressed: isBusy ? null : onLogin,
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 20),
               ),
-              child: Text(
-                'Login',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              child: isBusy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      'Login',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ),
         ],

@@ -1,38 +1,88 @@
 import 'package:flutter/material.dart';
 
+import 'package:erp_fi/theme/app_colors.dart';
+
+/// Page title used at the top of every section.
+/// [title] is the small label above, [emphasis] the large heading.
+/// Actions stay visible on small screens and wrap under the title.
 class ErpTopHeader extends StatelessWidget {
   const ErpTopHeader({
     required this.title,
     required this.emphasis,
-    required this.actionLabel,
+    this.actionLabel,
     this.onActionPressed,
+    this.actionIcon = Icons.add_rounded,
+    this.subtitle,
+    this.actions = const [],
     super.key,
   });
 
   final String title;
   final String emphasis;
-  final String actionLabel;
+  final String? subtitle;
+  final String? actionLabel;
+  final IconData actionIcon;
   final VoidCallback? onActionPressed;
+
+  /// Extra buttons shown before the main action.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final buttons = [
+      ...actions,
+      if (actionLabel != null && onActionPressed != null)
+        FilledButton.icon(
+          onPressed: onActionPressed,
+          icon: Icon(actionIcon, size: 18),
+          label: Text(actionLabel!),
+        ),
+    ];
 
-    return Row(
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Column(
+        Text(title.toUpperCase(), style: theme.textTheme.labelMedium),
+        const SizedBox(height: 6),
+        Text(emphasis, style: theme.textTheme.headlineMedium),
+        if (subtitle != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            subtitle!,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (buttons.isEmpty) {
+          return heading;
+        }
+        if (constraints.maxWidth < 640) {
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 4),
-              Text(emphasis, style: theme.textTheme.headlineMedium),
+              heading,
+              const SizedBox(height: 14),
+              Wrap(spacing: 10, runSpacing: 10, children: buttons),
             ],
-          ),
-        ),
-        if (MediaQuery.sizeOf(context).width >= 760)
-          FilledButton(onPressed: onActionPressed, child: Text(actionLabel)),
-      ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: heading),
+            const SizedBox(width: 16),
+            Wrap(spacing: 10, runSpacing: 10, children: buttons),
+          ],
+        );
+      },
     );
   }
 }

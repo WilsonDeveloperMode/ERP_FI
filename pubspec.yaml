@@ -39,6 +39,8 @@ dependencies:
   supabase_flutter: ^2.10.3
   connectivity_plus: ^6.1.5
   image_picker: ^1.1.2
+  file_picker: ^13.4.1
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +66,7 @@ flutter:
 
   assets:
     - assets/images/francis-interior-logo.png
+    - assets/images/francis-interior-icon.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

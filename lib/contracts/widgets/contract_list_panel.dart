@@ -1,182 +1,211 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_panel.dart';
-import 'package:erp_fi/erp_shell/widgets/erp_section_heading.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_simple_search_bar.dart';
+import 'package:erp_fi/erp_shell/widgets/erp_states.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_status_badge.dart';
+import 'package:erp_fi/shared/formatters.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
-class ContractListPanel extends StatelessWidget {
-  ContractListPanel({
+class ContractListPanel extends StatefulWidget {
+  const ContractListPanel({
     required this.contracts,
     required this.onOpen,
     required this.searchController,
     required this.onSearchChanged,
     super.key,
-  }) : _currencyFormat = NumberFormat.currency(
-         locale: 'id_ID',
-         symbol: 'Rp ',
-         decimalDigits: 0,
-       );
+  });
 
   final List<ContractRecord> contracts;
   final ValueChanged<ContractRecord> onOpen;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
-  final NumberFormat _currencyFormat;
+
+  @override
+  State<ContractListPanel> createState() => _ContractListPanelState();
+}
+
+class _ContractListPanelState extends State<ContractListPanel> {
+  String? _status;
 
   @override
   Widget build(BuildContext context) {
+    final contracts = _status == null
+        ? widget.contracts
+        : widget.contracts.where((c) => c.status == _status).toList();
+
+    final search = ErpSimpleSearchBar(
+      hint: 'Search by contract no., customer or project',
+      controller: widget.searchController,
+      onChanged: widget.onSearchChanged,
+    );
+    final filter = SegmentedButton<String?>(
+      showSelectedIcon: false,
+      segments: [
+        const ButtonSegment(value: null, label: Text('All')),
+        for (final status in ContractRecord.statuses)
+          ButtonSegment(value: status, label: Text(status)),
+      ],
+      selected: {_status},
+      onSelectionChanged: (value) => setState(() => _status = value.first),
+    );
+
     return ErpPanel(
+      padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ErpSectionHeading(
-            title: 'Contract List',
-            subtitle:
-                '${contracts.length} customer-linked contracts ready for pricing, material details, and payment staging.',
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 720) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [search, const SizedBox(height: 12), filter],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: search),
+                  const SizedBox(width: 16),
+                  filter,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
-          ErpSimpleSearchBar(
-            hint: 'Search by contract, customer, or project',
-            controller: searchController,
-            onChanged: onSearchChanged,
-          ),
-          const SizedBox(height: 18),
           if (contracts.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Text(
-                'No contracts yet. Create the first contract from an existing customer record.',
-              ),
+            ErpEmptyState(
+              icon: Icons.description_outlined,
+              title: widget.contracts.isEmpty && _status == null
+                  ? 'No contracts found'
+                  : 'Nothing matches this filter',
+              message: widget.contracts.isEmpty && _status == null
+                  ? 'Create a contract with "New contract", or change your '
+                        'search.'
+                  : null,
             )
           else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: contracts.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final contract = contracts[index];
-
-                return InkWell(
-                  borderRadius: BorderRadius.circular(22),
-                  onTap: () => onOpen(contract),
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: AppColors.canvas,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                contract.contractNumber,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(color: AppColors.ink),
-                              ),
-                            ),
-                            ErpStatusBadge(value: contract.status),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          contract.customerName,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          contract.projectTitle,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            _MetaChip(
-                              label: 'Date',
-                              value: _dateLabel(contract),
-                            ),
-                            _MetaChip(
-                              label: 'Total',
-                              value: _currencyFormat.format(
-                                contract.totalAmount,
-                              ),
-                            ),
-                            _MetaChip(
-                              label: 'Sections',
-                              value: '${contract.sections.length} areas',
-                            ),
-                            const _MetaChip(
-                              label: 'Open',
-                              value: 'View details',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+            for (var i = 0; i < contracts.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              _ContractRow(
+                contract: contracts[i],
+                onTap: () => widget.onOpen(contracts[i]),
+              ),
+            ],
         ],
       ),
     );
   }
-
-  String _dateLabel(ContractRecord contract) {
-    return DateFormat('dd MMM yyyy').format(contract.contractDate);
-  }
 }
 
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.label, required this.value});
+class _ContractRow extends StatefulWidget {
+  const _ContractRow({required this.contract, required this.onTap});
 
-  final String label;
-  final String value;
+  final ContractRecord contract;
+  final VoidCallback onTap;
+
+  @override
+  State<_ContractRow> createState() => _ContractRowState();
+}
+
+class _ContractRowState extends State<_ContractRow> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          children: [
-            TextSpan(text: '$label: '),
-            TextSpan(
-              text: value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+    final theme = Theme.of(context);
+    final contract = widget.contract;
+
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${contract.contractNumber}  ·  ${contract.customerName}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          [
+            contract.projectTitle,
+            formatDate(contract.contractDate),
+            if (contract.contractFilePath != null) 'PDF attached',
+          ].join('  ·  '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyMedium,
+        ),
+      ],
+    );
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        decoration: BoxDecoration(
+          color: _hovered
+              ? AppColors.surfaceTint.withValues(alpha: 0.6)
+              : AppColors.canvas,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _hovered ? AppColors.border : Colors.transparent,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.description_outlined,
+                      size: 20,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: details),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        formatRupiah(contract.totalAmount),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      ErpStatusBadge(value: contract.status),
+                    ],
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: _hovered
+                        ? AppColors.ink
+                        : AppColors.textSecondary.withValues(alpha: 0.6),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -9,11 +9,16 @@ import 'package:erp_fi/customers/data/country_phone_options.dart';
 import 'package:erp_fi/customers/data/customer_repository.dart';
 import 'package:erp_fi/customers/models/customer.dart';
 import 'package:erp_fi/customers/widgets/customer_form_card.dart';
+import 'package:erp_fi/erp_shell/widgets/erp_states.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_top_header.dart';
+import 'package:erp_fi/shared/formatters.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class ContractWorkspacePage extends StatefulWidget {
-  const ContractWorkspacePage({super.key});
+  const ContractWorkspacePage({this.startWithCreate = false, super.key});
+
+  /// Opens the "new contract" form as soon as the page has loaded.
+  final bool startWithCreate;
 
   @override
   State<ContractWorkspacePage> createState() => _ContractWorkspacePageState();
@@ -36,6 +41,7 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
   final List<Customer> _customers = [];
 
   bool _isLoading = true;
+  bool _openedCreateOnStart = false;
   String? _errorMessage;
   String _searchQuery = '';
   String _selectedCustomerStatus = 'Active';
@@ -63,21 +69,14 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const ErpLoading();
     }
 
     if (_errorMessage != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_errorMessage!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: _loadWorkspace,
-              child: const Text('Retry'),
-            ),
-          ],
+      return SingleChildScrollView(
+        child: ErpEmptyState.error(
+          onRetry: _loadWorkspace,
+          title: 'Could not load contracts',
         ),
       );
     }
@@ -89,9 +88,12 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ErpTopHeader(
-            title: 'Contract',
-            emphasis: 'Records',
-            actionLabel: 'New Contract',
+            title: 'Contracts',
+            emphasis: 'Contract Records',
+            subtitle:
+                '${_contracts.length} contract${_contracts.length == 1 ? '' : 's'}'
+                ' · ${formatRupiah(_contracts.fold(0.0, (t, c) => t + c.totalAmount))} in total',
+            actionLabel: 'New contract',
             onActionPressed: _openCreateContractDialog,
           ),
           const SizedBox(height: 20),
@@ -148,6 +150,15 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
           ..addAll(contracts);
         _isLoading = false;
       });
+
+      if (widget.startWithCreate && !_openedCreateOnStart) {
+        _openedCreateOnStart = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _openCreateContractDialog();
+          }
+        });
+      }
     } catch (_) {
       if (!mounted) {
         return;
@@ -336,7 +347,6 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
         ),
       );
     }
-
   }
 
   void _resetCustomerForm() {

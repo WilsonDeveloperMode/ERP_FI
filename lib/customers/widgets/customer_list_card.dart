@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:erp_fi/customers/models/customer.dart';
+import 'package:erp_fi/erp_shell/widgets/erp_states.dart';
+import 'package:erp_fi/erp_shell/widgets/erp_status_badge.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class CustomerListCard extends StatelessWidget {
@@ -18,137 +21,147 @@ class CustomerListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Customer register',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${customers.length} customers available for contracts and payment staging.',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          if (searchBar != null) ...[
-            searchBar!,
-            const SizedBox(height: 18),
-          ],
-          if (customers.isEmpty)
-            Expanded(
-              child: Center(
-                child: Text(
-                  'No customers yet.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (searchBar != null) ...[searchBar!, const SizedBox(height: 16)],
+        if (customers.isEmpty)
+          const Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: ErpEmptyState(
+                  icon: Icons.people_outline_rounded,
+                  title: 'No customers found',
+                  message:
+                      'Add a customer with "New customer", or change your '
+                      'search.',
                 ),
               ),
-            )
-          else
-            Expanded(
-              child: ListView.separated(
-                itemCount: customers.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final customer = customers[index];
-                  final isSelected = customer.id == selectedCustomerId;
-
-                  return Material(
-                    color: isSelected
-                        ? AppColors.glaze
-                        : const Color(0xFFFCFAF7),
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      onTap: () => onSelected(customer),
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    customer.fullName,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          color: AppColors.ink,
-                                        ),
-                                  ),
-                                ),
-                                _StatusChip(status: customer.status),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              customer.contactNumber,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              customer.primaryAddress,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
+            ),
+          )
+        else
+          Expanded(
+            child: ListView.separated(
+              itemCount: customers.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) => _CustomerRow(
+                customer: customers[index],
+                selected: customers[index].id == selectedCustomerId,
+                onTap: () => onSelected(customers[index]),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
+class _CustomerRow extends StatefulWidget {
+  const _CustomerRow({
+    required this.customer,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final String status;
+  final Customer customer;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_CustomerRow> createState() => _CustomerRowState();
+}
+
+class _CustomerRowState extends State<_CustomerRow> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final customer = widget.customer;
+    final initials = customer.fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
 
-    final color = switch (status) {
-      'Active' => AppColors.success,
-      'Lead' => AppColors.warning,
-      _ => AppColors.textSecondary,
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        status,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: color,
-          fontSize: 12,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        decoration: BoxDecoration(
+          color: widget.selected
+              ? AppColors.glaze
+              : _hovered
+              ? AppColors.surfaceTint.withValues(alpha: 0.6)
+              : AppColors.canvas,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _hovered ? AppColors.border : Colors.transparent,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.16),
+                    child: Text(
+                      initials.isEmpty ? '?' : initials,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          customer.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: AppColors.ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            customer.contactNumber,
+                            if (customer.addresses.isNotEmpty)
+                              customer.primaryAddress,
+                          ].join('  ·  '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ErpStatusBadge(value: customer.status),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: _hovered
+                        ? AppColors.ink
+                        : AppColors.textSecondary.withValues(alpha: 0.6),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

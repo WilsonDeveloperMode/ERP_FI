@@ -39,7 +39,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   late List<Customer> _availableCustomers;
   Customer? _selectedCustomer;
   DateTime _contractDate = DateTime.now();
-  String _selectedStatus = 'Draft';
+  String _selectedStatus = ContractRecord.statuses.first;
   String? _customerError;
 
   bool get _isEditing => widget.initialContract != null;
@@ -242,7 +242,9 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
       0,
     );
     _contractDate = initialContract.contractDate;
-    _selectedStatus = initialContract.status;
+    _selectedStatus = ContractRecord.statuses.contains(initialContract.status)
+        ? initialContract.status
+        : ContractRecord.statuses.first;
 
     for (final section in initialContract.sections) {
       _sections.add(
@@ -263,6 +265,21 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   Widget _buildHeaderFields() {
     return Column(
       children: [
+        TextFormField(
+          controller: _projectTitleController,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(color: AppColors.ink),
+          decoration: const InputDecoration(
+            labelText: 'Project title',
+            hintText: 'Enter project title',
+            alignLabelWithHint: true,
+          ),
+          validator: (value) =>
+              _requiredValue(value, 'Enter the project title.'),
+        ),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(child: _buildCustomerField(context)),
@@ -291,10 +308,9 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
             const SizedBox(width: 16),
             Expanded(
               child: TextFormField(
-                controller: _projectTitleController,
-                decoration: const InputDecoration(labelText: 'Project title'),
-                validator: (value) =>
-                    _requiredValue(value, 'Enter the project title.'),
+                controller: _cityController,
+                decoration: const InputDecoration(labelText: 'City'),
+                validator: (value) => _requiredValue(value, 'Enter the city.'),
               ),
             ),
           ],
@@ -306,17 +322,9 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
               child: DropdownButtonFormField<String>(
                 initialValue: _selectedStatus,
                 decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
-                  DropdownMenuItem(value: 'Draft', child: Text('Draft')),
-                  DropdownMenuItem(
-                    value: 'Pending Approval',
-                    child: Text('Pending Approval'),
-                  ),
-                  DropdownMenuItem(value: 'Active', child: Text('Active')),
-                  DropdownMenuItem(
-                    value: 'Completed',
-                    child: Text('Completed'),
-                  ),
+                items: [
+                  for (final status in ContractRecord.statuses)
+                    DropdownMenuItem(value: status, child: Text(status)),
                 ],
                 onChanged: (value) {
                   if (value == null) {
@@ -351,14 +359,6 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                 decoration: const InputDecoration(labelText: 'Recipient name'),
                 validator: (value) =>
                     _requiredValue(value, 'Enter the recipient name.'),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                controller: _cityController,
-                decoration: const InputDecoration(labelText: 'City'),
-                validator: (value) => _requiredValue(value, 'Enter the city.'),
               ),
             ),
           ],
@@ -471,17 +471,23 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
           spacing: 10,
           runSpacing: 10,
           children: [
-            OutlinedButton.icon(
-              onPressed: _pickCustomer,
-              icon: const Icon(Icons.search_rounded),
-              label: Text(
-                selectedCustomer == null ? 'Find customer' : 'Change',
+            SizedBox(
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: _pickCustomer,
+                icon: const Icon(Icons.search_rounded),
+                label: Text(
+                  selectedCustomer == null ? 'Find customer' : 'Change',
+                ),
               ),
             ),
-            FilledButton.tonalIcon(
-              onPressed: _createCustomerQuick,
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('New customer'),
+            SizedBox(
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: _createCustomerQuick,
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: const Text('New customer'),
+              ),
             ),
           ],
         ),

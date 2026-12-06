@@ -1,3 +1,5 @@
+import 'package:erp_fi/shared/formatters.dart';
+
 class ContractSection {
   const ContractSection({
     required this.title,
@@ -51,7 +53,13 @@ class ContractRecord {
     this.materialDetails = '',
     this.closingNotes = '',
     required this.createdAt,
+    this.contractFilePath,
+    this.commissionPool = 0,
+    this.createdBy,
   });
+
+  /// Contract statuses from the PDD.
+  static const statuses = ['Pending', 'Active', 'Completed'];
 
   final String id;
   final String customerId;
@@ -71,6 +79,13 @@ class ContractRecord {
   final String closingNotes;
   final DateTime createdAt;
 
+  /// Path of the uploaded contract PDF in the `contract-files` bucket.
+  final String? contractFilePath;
+
+  /// Total commission for this contract, split between assigned staff.
+  final double commissionPool;
+  final String? createdBy;
+
   ContractRecord copyWith({
     String? id,
     String? customerId,
@@ -89,6 +104,8 @@ class ContractRecord {
     String? materialDetails,
     String? closingNotes,
     DateTime? createdAt,
+    String? contractFilePath,
+    double? commissionPool,
   }) {
     return ContractRecord(
       id: id ?? this.id,
@@ -108,6 +125,9 @@ class ContractRecord {
       materialDetails: materialDetails ?? this.materialDetails,
       closingNotes: closingNotes ?? this.closingNotes,
       createdAt: createdAt ?? this.createdAt,
+      contractFilePath: contractFilePath ?? this.contractFilePath,
+      commissionPool: commissionPool ?? this.commissionPool,
+      createdBy: createdBy,
     );
   }
 
@@ -125,7 +145,7 @@ class ContractRecord {
       subject: map['subject'] as String,
       projectTitle: map['project_title'] as String,
       city: (map['city'] as String?) ?? 'Surabaya',
-      status: (map['status'] as String?) ?? 'Draft',
+      status: (map['status'] as String?) ?? 'Pending',
       contractDate: DateTime.parse(map['contract_date'] as String),
       totalAmount: totalAmountValue is int
           ? totalAmountValue.toDouble()
@@ -140,6 +160,9 @@ class ContractRecord {
       materialDetails: (map['material_details'] as String?) ?? '',
       closingNotes: (map['closing_notes'] as String?) ?? '',
       createdAt: DateTime.parse(map['created_at'] as String),
+      contractFilePath: map['contract_file_path'] as String?,
+      commissionPool: parseNumeric(map['commission_pool']),
+      createdBy: map['created_by'] as String?,
     );
   }
 

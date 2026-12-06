@@ -46,7 +46,7 @@ class CustomerDetailCard extends StatelessWidget {
                     children: [
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(22),
+                        padding: const EdgeInsets.all(26),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
@@ -83,7 +83,7 @@ class CustomerDetailCard extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        customer!.primaryAddress,
+                                        'Customer profile',
                                         style: theme.textTheme.bodyLarge
                                             ?.copyWith(
                                               color: AppColors.textSecondary,
@@ -102,12 +102,12 @@ class CustomerDetailCard extends StatelessWidget {
                               runSpacing: 12,
                               children: [
                                 _InlineStat(
-                                  label: 'Phone',
-                                  value: customer!.contactNumber,
-                                ),
-                                _InlineStat(
                                   label: 'Registered',
                                   value: dateFormat.format(customer!.createdAt),
+                                ),
+                                _InlineStat(
+                                  label: 'Status',
+                                  value: customer!.status,
                                 ),
                                 if (customer!.email.isNotEmpty)
                                   _InlineStat(
@@ -142,8 +142,8 @@ class CustomerDetailCard extends StatelessWidget {
                                   width: infoWidth > sectionWidth
                                       ? sectionWidth
                                       : (sectionWidth - 16) / 2,
-                                  label: 'Primary address',
-                                  value: customer!.primaryAddress,
+                                  label: 'Status',
+                                  value: customer!.status,
                                 ),
                                 _InfoTile(
                                   width: infoWidth > sectionWidth
@@ -156,10 +156,8 @@ class CustomerDetailCard extends StatelessWidget {
                                   width: infoWidth > sectionWidth
                                       ? sectionWidth
                                       : (sectionWidth - 16) / 2,
-                                  label: 'Email',
-                                  value: customer!.email.isEmpty
-                                      ? '-'
-                                      : customer!.email,
+                                  label: 'Registered',
+                                  value: dateFormat.format(customer!.createdAt),
                                 ),
                               ],
                             ),
@@ -225,9 +223,13 @@ class CustomerDetailCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Text(
-                                customer!.notes.isEmpty ? '-' : customer!.notes,
+                                customer!.notes.isEmpty
+                                    ? 'No additional notes for this customer yet.'
+                                    : customer!.notes,
                                 style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: customer!.notes.isEmpty
+                                      ? AppColors.textSecondary
+                                      : AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -342,7 +344,7 @@ class _InlineStat extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.78),
+        color: Colors.white.withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
@@ -358,12 +360,11 @@ class _InlineStat extends StatelessWidget {
             ),
             TextSpan(
               text: value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.ink,
-              ),
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.ink),
             ),
           ],
         ),
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

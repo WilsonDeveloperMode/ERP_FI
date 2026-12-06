@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:erp_fi/dashboard/pages/dashboard_page.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 import '../widgets/login_card.dart';
 
+typedef SignInCallback = Future<void> Function(String email, String password);
+
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({required this.onSignIn, super.key});
+
+  final SignInCallback onSignIn;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -13,15 +17,9 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool _obscurePassword = true;
+  bool _isSigningIn = false;
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _emailController.text = 'admin';
-    _passwordController.text = 'admin';
-  }
 
   @override
   void dispose() {
@@ -36,6 +34,7 @@ class _LoginPageState extends State<LoginPage> {
       emailController: _emailController,
       passwordController: _passwordController,
       obscurePassword: _obscurePassword,
+      isBusy: _isSigningIn,
       onTogglePassword: _togglePasswordVisibility,
       onLogin: _handleLogin,
     );
@@ -70,24 +69,44 @@ class _LoginPageState extends State<LoginPage> {
     });
   }
 
-  void _handleLogin() {
-    final username = _emailController.text.trim();
-    final password = _passwordController.text.trim();
+  Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
 
-    if (username == 'admin' && password == 'admin') {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const DashboardPage()));
+    if (email.isEmpty || password.isEmpty) {
+      _showError('Enter your email and password.');
       return;
     }
 
+    setState(() => _isSigningIn = true);
+    try {
+      await widget.onSignIn(email, password);
+    } on AuthException catch (error) {
+      _showError(
+        error.code == 'invalid_credentials'
+            ? 'Wrong email or password.'
+            : error.message,
+      );
+    } catch (_) {
+      _showError('Could not reach the server. Check your internet connection.');
+    } finally {
+      if (mounted) {
+        setState(() => _isSigningIn = false);
+      }
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
+    }
     final theme = Theme.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.danger,
         content: Text(
-          'Use admin as username and admin as password.',
+          message,
           style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
         ),
       ),

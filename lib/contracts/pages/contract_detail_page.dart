@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:erp_fi/auth/data/session_controller.dart';
+import 'package:erp_fi/commissions/widgets/contract_commission_panel.dart';
 import 'package:erp_fi/contracts/data/contract_repository.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/contracts/widgets/contract_detail_panel.dart';
+import 'package:erp_fi/contracts/widgets/contract_file_card.dart';
 import 'package:erp_fi/contracts/widgets/contract_form_dialog.dart';
 import 'package:erp_fi/customers/models/customer.dart';
+import 'package:erp_fi/payments/widgets/payment_panel.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class ContractDetailPage extends StatefulWidget {
@@ -30,9 +34,25 @@ class ContractDetailPage extends StatefulWidget {
 class _ContractDetailPageState extends State<ContractDetailPage> {
   late ContractRecord _contract = widget.contract;
 
+  void _applyContract(ContractRecord contract) {
+    setState(() => _contract = contract);
+    widget.onContractUpdated(contract);
+  }
+
+  Future<void> _reloadContract() async {
+    try {
+      _applyContract(await widget.repository.fetchContract(_contract.id));
+    } catch (_) {
+      // Keep showing the last loaded version.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final profile = SessionScope.profileOf(context);
+    final canEdit =
+        profile.isManager || _contract.createdBy == profile.id;
 
     return Scaffold(
       body: Container(
@@ -79,17 +99,41 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
                             ],
                           ),
                         ),
-                        FilledButton.icon(
-                          onPressed: _openEditDialog,
-                          icon: const Icon(Icons.edit_rounded),
-                          label: const Text('Edit contract'),
-                        ),
+                        if (canEdit)
+                          FilledButton.icon(
+                            onPressed: _openEditDialog,
+                            icon: const Icon(Icons.edit_rounded),
+                            label: const Text('Edit contract'),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 24),
                     Expanded(
                       child: SingleChildScrollView(
-                        child: ContractDetailPanel(contract: _contract),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ContractDetailPanel(contract: _contract),
+                            const SizedBox(height: 20),
+                            ContractFileCard(
+                              contract: _contract,
+                              repository: widget.repository,
+                              canEdit: canEdit,
+                              onUploaded: _applyContract,
+                            ),
+                            const SizedBox(height: 20),
+                            PaymentPanel(
+                              contract: _contract,
+                              canEdit: profile.isManager,
+                            ),
+                            const SizedBox(height: 20),
+                            ContractCommissionPanel(
+                              contract: _contract,
+                              isManager: profile.isManager,
+                              onContractChanged: _reloadContract,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
