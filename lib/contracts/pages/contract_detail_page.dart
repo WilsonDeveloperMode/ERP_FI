@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
 import 'package:erp_fi/commissions/widgets/contract_commission_panel.dart';
@@ -51,8 +52,7 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final profile = SessionScope.profileOf(context);
-    final canEdit =
-        profile.isManager || _contract.createdBy == profile.id;
+    final canEdit = profile.isManager || _contract.createdBy == profile.id;
 
     return Scaffold(
       body: Container(
@@ -76,7 +76,7 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
                       children: [
                         IconButton.filledTonal(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back_rounded),
+                          icon: const Icon(AppIcons.arrowLeft),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -102,7 +102,7 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
                         if (canEdit)
                           FilledButton.icon(
                             onPressed: _openEditDialog,
-                            icon: const Icon(Icons.edit_rounded),
+                            icon: const Icon(AppIcons.pencilSimple),
                             label: const Text('Edit contract'),
                           ),
                       ],

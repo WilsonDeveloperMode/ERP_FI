@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
 import 'package:erp_fi/commissions/data/commission_repository.dart';
@@ -55,7 +56,7 @@ class _CommissionPageState extends State<CommissionPage> {
             IconButton(
               tooltip: 'Refresh',
               onPressed: _reload,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(AppIcons.arrowClockwise),
             ),
           ],
         );
@@ -93,19 +94,19 @@ class _CommissionPageState extends State<CommissionPage> {
                 ErpStatGrid(
                   children: [
                     ErpStatCard(
-                      icon: Icons.percent_rounded,
+                      icon: AppIcons.percent,
                       label: 'Total commission',
                       value: formatRupiah(total),
                       caption: '${shares.length} contract shares',
                     ),
                     ErpStatCard(
-                      icon: Icons.check_circle_outline_rounded,
+                      icon: AppIcons.checkCircle,
                       label: 'Paid',
                       value: formatRupiah(paid),
                       color: AppColors.success,
                     ),
                     ErpStatCard(
-                      icon: Icons.hourglass_bottom_rounded,
+                      icon: AppIcons.hourglassMedium,
                       label: 'Not paid yet',
                       value: formatRupiah(
                         (total - paid).clamp(0, double.infinity),
@@ -173,7 +174,7 @@ class _CommissionPageState extends State<CommissionPage> {
                       const SizedBox(height: 18),
                       if (shares.isEmpty)
                         ErpEmptyState(
-                          icon: Icons.percent_rounded,
+                          icon: AppIcons.percent,
                           compact: true,
                           title: all.isEmpty
                               ? 'No commission yet'
@@ -208,7 +209,7 @@ class _CommissionPageState extends State<CommissionPage> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -262,7 +263,7 @@ class _CommissionPageState extends State<CommissionPage> {
                               _reload();
                             }
                           },
-                          icon: const Icon(Icons.receipt_long_outlined),
+                          icon: const Icon(AppIcons.receipt),
                         ),
                         if (isManager && share.remaining > 0)
                           IconButton(
@@ -276,7 +277,7 @@ class _CommissionPageState extends State<CommissionPage> {
                                 _reload();
                               }
                             },
-                            icon: const Icon(Icons.payments_outlined),
+                            icon: const Icon(AppIcons.money),
                           ),
                       ],
                     ),

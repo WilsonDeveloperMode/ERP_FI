@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/erp_shell/widgets/erp_panel.dart';
 import 'package:erp_fi/theme/app_colors.dart';
@@ -64,7 +65,7 @@ class ComingSoonPage extends StatelessWidget {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.check_circle_outline_rounded,
+                            AppIcons.checkCircle,
                             size: 20,
                             color: AppColors.primary,
                           ),

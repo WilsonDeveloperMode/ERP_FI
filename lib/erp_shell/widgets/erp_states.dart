@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/theme/app_colors.dart';
 
@@ -22,7 +23,7 @@ class ErpEmptyState extends StatelessWidget {
     bool compact = false,
     Key? key,
   }) : this(
-         icon: Icons.cloud_off_rounded,
+         icon: AppIcons.cloudSlash,
          title: title,
          message: message,
          actionLabel: 'Try again',
@@ -50,7 +51,7 @@ class ErpEmptyState extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

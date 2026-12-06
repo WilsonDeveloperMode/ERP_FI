@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
@@ -37,7 +38,7 @@ class ContractDetailPanel extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: const Text(
                 'No contract selected yet. Pick one from the list or create a new contract from a customer.',
@@ -151,7 +152,7 @@ class _DetailCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +179,7 @@ class _SectionBlock extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -201,7 +202,7 @@ class _SectionBlock extends StatelessWidget {
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
                     child: Icon(
-                      Icons.circle,
+                      AppIcons.circleFill,
                       size: 7,
                       color: AppColors.primary,
                     ),

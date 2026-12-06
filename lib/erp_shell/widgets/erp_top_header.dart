@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/theme/app_colors.dart';
 
@@ -11,7 +12,7 @@ class ErpTopHeader extends StatelessWidget {
     required this.emphasis,
     this.actionLabel,
     this.onActionPressed,
-    this.actionIcon = Icons.add_rounded,
+    this.actionIcon = AppIcons.plus,
     this.subtitle,
     this.actions = const [],
     super.key,
@@ -44,8 +45,21 @@ class ErpTopHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title.toUpperCase(), style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 20, height: 1.5, color: AppColors.primary),
+            const SizedBox(width: 10),
+            Text(
+              title.toUpperCase(),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: AppColors.secondary,
+                letterSpacing: 1.6,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         Text(emphasis, style: theme.textTheme.headlineMedium),
         if (subtitle != null) ...[
           const SizedBox(height: 6),

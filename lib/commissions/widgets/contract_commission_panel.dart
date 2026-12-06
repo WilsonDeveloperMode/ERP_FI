@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/commissions/data/commission_repository.dart';
 import 'package:erp_fi/commissions/models/commission_models.dart';
@@ -112,7 +113,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
               if (widget.isManager) ...[
                 OutlinedButton.icon(
                   onPressed: _isSaving ? null : _editPool,
-                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  icon: const Icon(AppIcons.pencilSimple, size: 18),
                   label: const Text('Total commission'),
                 ),
                 const SizedBox(width: 8),
@@ -120,7 +121,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
                   onPressed: _isSaving || _isLoading || _totalPercent >= 100
                       ? null
                       : _addShare,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                  icon: const Icon(AppIcons.userPlus, size: 18),
                   label: const Text('Assign staff'),
                 ),
               ],
@@ -145,7 +146,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 widget.isManager
@@ -189,7 +190,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -271,7 +272,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
     final history = IconButton(
       tooltip: 'Payment history',
       onPressed: () => _showHistory(share),
-      icon: const Icon(Icons.receipt_long_outlined),
+      icon: const Icon(AppIcons.receipt),
     );
     if (!widget.isManager) {
       return history;

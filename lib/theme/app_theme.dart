@@ -71,7 +71,28 @@ ThemeData buildAppTheme() {
     ),
   );
 
-  const radius = 14.0;
+  // Fixed-width digits everywhere so amounts line up in columns.
+  const tabular = [FontFeature.tabularFigures()];
+  TextStyle? tab(TextStyle? style) => style?.copyWith(fontFeatures: tabular);
+  final appTextTheme = textTheme.copyWith(
+    displayLarge: tab(textTheme.displayLarge),
+    displayMedium: tab(textTheme.displayMedium),
+    displaySmall: tab(textTheme.displaySmall),
+    headlineLarge: tab(textTheme.headlineLarge),
+    headlineMedium: tab(textTheme.headlineMedium),
+    headlineSmall: tab(textTheme.headlineSmall),
+    titleLarge: tab(textTheme.titleLarge),
+    titleMedium: tab(textTheme.titleMedium),
+    titleSmall: tab(textTheme.titleSmall),
+    bodyLarge: tab(textTheme.bodyLarge),
+    bodyMedium: tab(textTheme.bodyMedium),
+    bodySmall: tab(textTheme.bodySmall),
+    labelLarge: tab(textTheme.labelLarge),
+    labelMedium: tab(textTheme.labelMedium),
+    labelSmall: tab(textTheme.labelSmall),
+  );
+
+  const radius = 8.0;
   final roundedShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(radius),
   );
@@ -86,7 +107,7 @@ ThemeData buildAppTheme() {
       secondary: AppColors.secondary,
       surface: AppColors.card,
     ),
-    textTheme: textTheme,
+    textTheme: appTextTheme,
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.appBar,
       surfaceTintColor: Colors.transparent,
@@ -121,12 +142,16 @@ ThemeData buildAppTheme() {
         letterSpacing: 0.4,
         color: AppColors.textSecondary,
       ),
-      dataTextStyle: GoogleFonts.dmSans(fontSize: 14, color: AppColors.ink),
+      dataTextStyle: GoogleFonts.dmSans(
+        fontSize: 14,
+        color: AppColors.ink,
+        fontFeatures: tabular,
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       titleTextStyle: GoogleFonts.dmSans(
         fontSize: 22,
         fontWeight: FontWeight.w700,

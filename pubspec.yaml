@@ -41,6 +41,7 @@ dependencies:
   image_picker: ^1.1.2
   file_picker: ^13.4.1
   url_launcher: ^6.3.2
+  phosphor_flutter: ^2.1.0
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,7 @@ flutter:
   assets:
     - assets/images/francis-interior-logo.png
     - assets/images/francis-interior-icon.png
+    - assets/images/login-hero.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

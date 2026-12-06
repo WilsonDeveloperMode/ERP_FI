@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
 import 'package:erp_fi/auth/models/app_profile.dart';
@@ -72,12 +73,12 @@ class _DashboardOverviewPageState extends State<DashboardOverviewPage> {
                 IconButton(
                   tooltip: 'Refresh',
                   onPressed: _refresh,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(AppIcons.arrowClockwise),
                 ),
                 if (profile.isManager)
                   OutlinedButton.icon(
                     onPressed: () => widget.onNavigate('payment'),
-                    icon: const Icon(Icons.payments_outlined, size: 18),
+                    icon: const Icon(AppIcons.money, size: 18),
                     label: const Text('Record payment'),
                   ),
               ],
@@ -145,7 +146,7 @@ class _DashboardBody extends StatelessWidget {
 
     final stats = <Widget>[
       ErpStatCard(
-        icon: Icons.description_outlined,
+        icon: AppIcons.fileText,
         label: 'Active contracts',
         value: '$active',
         caption: '$pending pending · $completed completed',
@@ -154,7 +155,7 @@ class _DashboardBody extends StatelessWidget {
       Tooltip(
         message: formatRupiah(data.contractValue),
         child: ErpStatCard(
-          icon: Icons.account_balance_outlined,
+          icon: AppIcons.bank,
           label: 'Contract value',
           value: formatRupiahCompact(data.contractValue),
           caption: '${data.contracts.length} contracts in total',
@@ -164,7 +165,7 @@ class _DashboardBody extends StatelessWidget {
       Tooltip(
         message: formatRupiah(data.collected),
         child: ErpStatCard(
-          icon: Icons.savings_outlined,
+          icon: AppIcons.coins,
           label: 'Collected',
           value: formatRupiahCompact(data.collected),
           caption:
@@ -177,7 +178,7 @@ class _DashboardBody extends StatelessWidget {
       Tooltip(
         message: formatRupiah(data.overdue),
         child: ErpStatCard(
-          icon: Icons.warning_amber_rounded,
+          icon: AppIcons.warning,
           label: 'Overdue',
           value: formatRupiahCompact(data.overdue),
           caption: data.overdueCount == 0
@@ -191,7 +192,7 @@ class _DashboardBody extends StatelessWidget {
         Tooltip(
           message: formatRupiah(data.commissionTotal),
           child: ErpStatCard(
-            icon: Icons.percent_rounded,
+            icon: AppIcons.percent,
             label: 'My commission',
             value: formatRupiahCompact(data.commissionTotal),
             caption:
@@ -298,7 +299,7 @@ class _DuePaymentsPanel extends StatelessWidget {
           const SizedBox(height: 16),
           if (items.isEmpty)
             const ErpEmptyState(
-              icon: Icons.event_available_rounded,
+              icon: AppIcons.calendarCheck,
               title: 'All caught up',
               message: 'No payments are overdue or due in the next 30 days.',
               compact: true,
@@ -341,7 +342,7 @@ class _DueRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
         child: Row(
@@ -351,7 +352,7 @@ class _DueRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 children: [

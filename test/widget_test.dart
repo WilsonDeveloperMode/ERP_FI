@@ -45,7 +45,8 @@ void main() {
     testWidgets('renders branding and email login', (tester) async {
       await tester.pumpWidget(_loginApp((_, _) async {}));
 
-      expect(find.byType(Image), findsOneWidget);
+      expect(find.byType(Image), findsWidgets);
+      expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Login'), findsOneWidget);

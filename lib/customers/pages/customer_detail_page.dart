@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/customers/data/country_phone_options.dart';
 import 'package:erp_fi/customers/data/customer_repository.dart';
@@ -75,7 +76,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                       children: [
                         IconButton.filledTonal(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back_rounded),
+                          icon: const Icon(AppIcons.arrowLeft),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -100,7 +101,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                         ),
                         FilledButton.icon(
                           onPressed: _openEditDialog,
-                          icon: const Icon(Icons.edit_rounded),
+                          icon: const Icon(AppIcons.pencilSimple),
                           label: const Text('Edit customer'),
                         ),
                       ],
@@ -160,10 +161,12 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     _contactPersonController.text = customer.contactPerson ?? '';
     _emailController.text = customer.email;
     _contactNumberController.text = phoneParts.localNumber;
-    _primaryAddressController.text =
-        customer.addresses.isNotEmpty ? customer.addresses.first : '';
-    _secondaryAddressController.text =
-        customer.addresses.length > 1 ? customer.addresses[1] : '';
+    _primaryAddressController.text = customer.addresses.isNotEmpty
+        ? customer.addresses.first
+        : '';
+    _secondaryAddressController.text = customer.addresses.length > 1
+        ? customer.addresses[1]
+        : '';
     _notesController.text = customer.notes;
     _selectedStatus = customer.status;
     _selectedCountryPhone = phoneParts.country;
@@ -196,7 +199,9 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     );
 
     try {
-      final savedCustomer = await widget.repository.updateCustomer(updatedCustomer);
+      final savedCustomer = await widget.repository.updateCustomer(
+        updatedCustomer,
+      );
       if (!mounted) {
         return;
       }

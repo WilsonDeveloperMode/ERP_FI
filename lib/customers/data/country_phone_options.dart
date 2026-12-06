@@ -1,8 +1,5 @@
 class CountryPhoneOption {
-  const CountryPhoneOption({
-    required this.name,
-    required this.dialCode,
-  });
+  const CountryPhoneOption({required this.name, required this.dialCode});
 
   final String name;
   final String dialCode;

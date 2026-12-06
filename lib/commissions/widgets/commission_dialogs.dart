@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/commissions/data/commission_repository.dart';
 import 'package:erp_fi/commissions/models/commission_models.dart';
@@ -403,7 +404,7 @@ class _PayoutHistoryDialogState extends State<PayoutHistoryDialog> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(
-                        Icons.payments_outlined,
+                        AppIcons.money,
                         color: AppColors.success,
                       ),
                       title: Text(formatRupiah(payout.amount)),
@@ -420,13 +421,13 @@ class _PayoutHistoryDialogState extends State<PayoutHistoryDialog> {
                             IconButton(
                               tooltip: 'View proof',
                               onPressed: () => _openProof(payout),
-                              icon: const Icon(Icons.visibility_outlined),
+                              icon: const Icon(AppIcons.eye),
                             ),
                           if (widget.canEdit)
                             IconButton(
                               tooltip: 'Delete payment',
                               onPressed: () => _delete(payout),
-                              icon: const Icon(Icons.delete_outline_rounded),
+                              icon: const Icon(AppIcons.trash),
                             ),
                         ],
                       ),

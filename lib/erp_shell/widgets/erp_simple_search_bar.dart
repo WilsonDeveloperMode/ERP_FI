@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 class ErpSimpleSearchBar extends StatelessWidget {
   const ErpSimpleSearchBar({
@@ -19,7 +20,7 @@ class ErpSimpleSearchBar extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search_rounded),
+        prefixIcon: const Icon(AppIcons.magnifyingGlass),
       ),
     );
   }

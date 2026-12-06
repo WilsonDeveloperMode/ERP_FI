@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/customers/data/country_phone_options.dart';
 import 'package:erp_fi/customers/data/customer_repository.dart';
@@ -77,7 +78,7 @@ class _CustomerPageState extends State<CustomerPage>
               : '${_customers.length} customer'
                     '${_customers.length == 1 ? '' : 's'} on record',
           actionLabel: 'New customer',
-          actionIcon: Icons.person_add_alt_1_rounded,
+          actionIcon: AppIcons.userPlus,
           onActionPressed: _openNewCustomerDialog,
         ),
         const SizedBox(height: 24),
@@ -338,7 +339,7 @@ class _CustomerListLoadingState extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 color: AppColors.surfaceTint.withValues(alpha: opacity),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
             const SizedBox(height: 18),
@@ -351,7 +352,7 @@ class _CustomerListLoadingState extends StatelessWidget {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFCFAF7),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

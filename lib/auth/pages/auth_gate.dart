@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
 import 'package:erp_fi/auth/pages/login_page.dart';
@@ -52,7 +53,7 @@ class _MissingProfilePage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
-                  Icons.person_off_outlined,
+                  AppIcons.userMinus,
                   size: 48,
                   color: AppColors.secondary,
                 ),
@@ -72,7 +73,7 @@ class _MissingProfilePage extends StatelessWidget {
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
                   onPressed: onSignOut,
-                  icon: const Icon(Icons.logout_rounded),
+                  icon: const Icon(AppIcons.signOut),
                   label: const Text('Sign out'),
                 ),
               ],

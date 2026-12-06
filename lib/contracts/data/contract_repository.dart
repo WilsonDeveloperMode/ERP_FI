@@ -54,7 +54,8 @@ class ContractRepository {
   ) async {
     final path = await _storage.upload(
       bucket: StorageBuckets.contractFiles,
-      path: '${contract.id}/${contract.contractNumber.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
+      path:
+          '${contract.id}/${contract.contractNumber.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
       file: file,
     );
     final row = await _client

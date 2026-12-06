@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/customers/data/country_phone_options.dart';
 import 'package:erp_fi/theme/app_colors.dart';
@@ -62,8 +63,7 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
   }
 
   void _syncAdditionalAddressVisibility() {
-    final shouldShow =
-        widget.secondaryAddressController.text.trim().isNotEmpty;
+    final shouldShow = widget.secondaryAddressController.text.trim().isNotEmpty;
     if (shouldShow != _showAdditionalAddress) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -83,7 +83,7 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border),
       ),
       child: SingleChildScrollView(
@@ -151,14 +151,17 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                           controller: widget.contactPersonController,
                           decoration: const InputDecoration(
                             labelText: 'Contact person',
-                            hintText: 'Optional if different from customer name',
+                            hintText:
+                                'Optional if different from customer name',
                           ),
                         ),
                       ),
                       field(
                         DropdownButtonFormField<String>(
                           initialValue: widget.selectedStatus,
-                          decoration: const InputDecoration(labelText: 'Status'),
+                          decoration: const InputDecoration(
+                            labelText: 'Status',
+                          ),
                           items: _statuses
                               .map(
                                 (status) => DropdownMenuItem<String>(
@@ -197,8 +200,11 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                                 SizedBox(
                                   width: fieldConstraints.maxWidth * 0.32,
                                   child:
-                                      DropdownButtonFormField<CountryPhoneOption>(
-                                        initialValue: widget.selectedCountryPhone,
+                                      DropdownButtonFormField<
+                                        CountryPhoneOption
+                                      >(
+                                        initialValue:
+                                            widget.selectedCountryPhone,
                                         isExpanded: true,
                                         menuMaxHeight: 360,
                                         decoration: const InputDecoration(
@@ -221,16 +227,17 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                                         },
                                         items: countryPhoneOptions
                                             .map(
-                                              (country) => DropdownMenuItem<
-                                                CountryPhoneOption
-                                              >(
-                                                value: country,
-                                                child: Text(
-                                                  '${country.name} (${country.dialCode})',
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
+                                              (country) =>
+                                                  DropdownMenuItem<
+                                                    CountryPhoneOption
+                                                  >(
+                                                    value: country,
+                                                    child: Text(
+                                                      '${country.name} (${country.dialCode})',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
                                             )
                                             .toList(),
                                         onChanged: (value) {
@@ -297,7 +304,7 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                                     _showAdditionalAddress = false;
                                   });
                                 },
-                                icon: const Icon(Icons.close_rounded),
+                                icon: const Icon(AppIcons.x),
                                 tooltip: 'Remove additional address',
                               ),
                             ),
@@ -314,7 +321,7 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                                   _showAdditionalAddress = true;
                                 });
                               },
-                              icon: const Icon(Icons.add_location_alt_outlined),
+                              icon: const Icon(AppIcons.mapPinPlus),
                               label: const Text('Add address'),
                             ),
                           ),
@@ -326,7 +333,8 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
                           maxLines: 3,
                           decoration: const InputDecoration(
                             labelText: 'Notes',
-                            hintText: 'Preferences, site timing, or project remarks',
+                            hintText:
+                                'Preferences, site timing, or project remarks',
                           ),
                         ),
                       ),

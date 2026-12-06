@@ -13,7 +13,7 @@ class BrandPanel extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(isCompact ? 24 : 40),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(10),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

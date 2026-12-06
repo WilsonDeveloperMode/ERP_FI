@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_legend_row.dart';
@@ -151,14 +152,14 @@ class _PaymentPanelState extends State<PaymentPanel> {
         if (_stages.isEmpty && canAdd)
           OutlinedButton.icon(
             onPressed: _isSaving ? null : () => _split(summary.unscheduled),
-            icon: const Icon(Icons.call_split_rounded, size: 18),
+            icon: const Icon(AppIcons.arrowsSplit, size: 18),
             label: const Text('Split equally'),
           ),
         FilledButton.icon(
           onPressed: _isSaving || !canAdd
               ? null
               : () => _addStage(summary.unscheduled),
-          icon: const Icon(Icons.add_rounded, size: 18),
+          icon: const Icon(AppIcons.plus, size: 18),
           label: const Text('Add stage'),
         ),
       ],
@@ -171,7 +172,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -218,7 +219,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
                         : IconButton(
                             tooltip: 'View proof of payment',
                             onPressed: () => _openProof(stage),
-                            icon: const Icon(Icons.visibility_outlined),
+                            icon: const Icon(AppIcons.eye),
                           ),
                   ),
                   if (widget.canEdit) DataCell(_buildRowMenu(stage)),
@@ -488,7 +489,7 @@ class _Message extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [

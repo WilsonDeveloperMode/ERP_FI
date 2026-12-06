@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
 import 'package:erp_fi/contracts/data/contract_repository.dart';
@@ -52,7 +53,7 @@ class _PaymentWorkspacePageState extends State<PaymentWorkspacePage> {
           );
         } else if (snapshot.data!.isEmpty) {
           body = const ErpEmptyState(
-            icon: Icons.description_outlined,
+            icon: AppIcons.fileText,
             title: 'No contracts yet',
             message:
                 'Create a contract first, then split it into payment stages '
@@ -73,7 +74,7 @@ class _PaymentWorkspacePageState extends State<PaymentWorkspacePage> {
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Contract',
-                    prefixIcon: Icon(Icons.description_outlined),
+                    prefixIcon: Icon(AppIcons.fileText),
                   ),
                   items: [
                     for (final contract in contracts)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_panel.dart';
@@ -76,7 +77,7 @@ class _ContractListPanelState extends State<ContractListPanel> {
           const SizedBox(height: 16),
           if (contracts.isEmpty)
             ErpEmptyState(
-              icon: Icons.description_outlined,
+              icon: AppIcons.fileText,
               title: widget.contracts.isEmpty && _status == null
                   ? 'No contracts found'
                   : 'Nothing matches this filter',
@@ -152,7 +153,7 @@ class _ContractRowState extends State<_ContractRow> {
           color: _hovered
               ? AppColors.surfaceTint.withValues(alpha: 0.6)
               : AppColors.canvas,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: _hovered ? AppColors.border : Colors.transparent,
           ),
@@ -161,7 +162,7 @@ class _ContractRowState extends State<_ContractRow> {
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
@@ -170,10 +171,10 @@ class _ContractRowState extends State<_ContractRow> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
-                      Icons.description_outlined,
+                      AppIcons.fileText,
                       size: 20,
                       color: AppColors.ink,
                     ),
@@ -197,7 +198,7 @@ class _ContractRowState extends State<_ContractRow> {
                   ),
                   const SizedBox(width: 6),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    AppIcons.caretRight,
                     color: _hovered
                         ? AppColors.ink
                         : AppColors.textSecondary.withValues(alpha: 0.6),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
@@ -99,9 +100,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 icon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
                   child: Icon(
-                    _sidebarCollapsed
-                        ? Icons.menu_rounded
-                        : Icons.menu_open_rounded,
+                    _sidebarCollapsed ? AppIcons.list : AppIcons.sidebarSimple,
                     key: ValueKey(_sidebarCollapsed),
                   ),
                 ),
@@ -111,7 +110,7 @@ class _DashboardPageState extends State<DashboardPage> {
             : Builder(
                 builder: (context) => IconButton(
                   tooltip: 'Menu',
-                  icon: const Icon(Icons.menu_rounded),
+                  icon: const Icon(AppIcons.list),
                   onPressed: () => Scaffold.of(context).openDrawer(),
                 ),
               ),
@@ -482,7 +481,7 @@ class _ProfileAvatar extends StatelessWidget {
       backgroundColor: AppColors.primary,
       backgroundImage: imageBytes != null ? MemoryImage(imageBytes!) : null,
       child: imageBytes == null
-          ? Icon(Icons.person_rounded, size: radius, color: Colors.white)
+          ? Icon(AppIcons.user, size: radius, color: Colors.white)
           : null,
     );
   }
@@ -513,7 +512,7 @@ class _ProfileActionCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
             color: AppColors.shadow,
@@ -547,7 +546,7 @@ class _ProfileActionCard extends StatelessWidget {
                           border: Border.all(color: Colors.white, width: 2),
                         ),
                         child: const Icon(
-                          Icons.add_a_photo_outlined,
+                          AppIcons.camera,
                           size: 14,
                           color: Colors.white,
                         ),
@@ -587,22 +586,22 @@ class _ProfileActionCard extends StatelessWidget {
             children: [
               _ProfileActionButton(
                 label: 'My Profile',
-                icon: Icons.badge_outlined,
+                icon: AppIcons.identificationCard,
                 onTap: onClose,
               ),
               _ProfileActionButton(
                 label: 'Settings',
-                icon: Icons.tune_rounded,
+                icon: AppIcons.slidersHorizontal,
                 onTap: onClose,
               ),
               _ProfileActionButton(
                 label: 'Support',
-                icon: Icons.help_outline_rounded,
+                icon: AppIcons.question,
                 onTap: onClose,
               ),
               _ProfileActionButton(
                 label: 'Sign Out',
-                icon: Icons.logout_rounded,
+                icon: AppIcons.signOut,
                 onTap: onSignOut,
               ),
             ],
@@ -638,7 +637,7 @@ class _ProfileActionButton extends StatelessWidget {
           foregroundColor: AppColors.ink,
           side: const BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),

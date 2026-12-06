@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/customers/models/customer.dart';
@@ -93,7 +94,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border),
           ),
           child: _availableCustomers.isEmpty
@@ -128,7 +129,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const Icon(AppIcons.x),
                           ),
                         ],
                       ),
@@ -156,7 +157,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                                   ),
                                   TextButton.icon(
                                     onPressed: _addSection,
-                                    icon: const Icon(Icons.add_rounded),
+                                    icon: const Icon(AppIcons.plus),
                                     label: const Text('Add section'),
                                   ),
                                 ],
@@ -340,7 +341,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
             const SizedBox(width: 16),
             Expanded(
               child: InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(8),
                 onTap: _pickDate,
                 child: InputDecorator(
                   decoration: const InputDecoration(labelText: 'Contract date'),
@@ -408,14 +409,14 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
         ),
         const SizedBox(height: 8),
         InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(10),
           onTap: _pickCustomer,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: _customerError == null
                     ? AppColors.border
@@ -475,7 +476,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
               height: 44,
               child: OutlinedButton.icon(
                 onPressed: _pickCustomer,
-                icon: const Icon(Icons.search_rounded),
+                icon: const Icon(AppIcons.magnifyingGlass),
                 label: Text(
                   selectedCustomer == null ? 'Find customer' : 'Change',
                 ),
@@ -485,7 +486,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
               height: 44,
               child: OutlinedButton.icon(
                 onPressed: _createCustomerQuick,
-                icon: const Icon(Icons.person_add_alt_1_rounded),
+                icon: const Icon(AppIcons.userPlus),
                 label: const Text('New customer'),
               ),
             ),
@@ -505,7 +506,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(
@@ -522,7 +523,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                 if (_sections.length > 1)
                   IconButton(
                     onPressed: () => _removeSection(index),
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(AppIcons.trash),
                   ),
               ],
             ),
@@ -811,7 +812,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -840,7 +841,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                 },
                 decoration: const InputDecoration(
                   hintText: 'Search customer',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: Icon(AppIcons.magnifyingGlass),
                 ),
               ),
               const SizedBox(height: 18),
@@ -851,7 +852,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           color: AppColors.canvas,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Text('No customers match your search.'),
                       )
@@ -864,7 +865,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                               customer.id == widget.selectedCustomerId;
 
                           return InkWell(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(10),
                             onTap: () => Navigator.of(context).pop(customer),
                             child: Container(
                               padding: const EdgeInsets.all(16),
@@ -872,7 +873,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                                 color: isSelected
                                     ? AppColors.surfaceTint
                                     : AppColors.canvas,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isSelected
                                       ? AppColors.primary
@@ -950,11 +951,7 @@ class _EmptyCustomerState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.people_outline_rounded,
-            size: 42,
-            color: AppColors.secondary,
-          ),
+          const Icon(AppIcons.users, size: 42, color: AppColors.secondary),
           const SizedBox(height: 14),
           Text(
             'Create a customer first',

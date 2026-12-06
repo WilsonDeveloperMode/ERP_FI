@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 import 'package:flutter/services.dart';
 
 import 'package:erp_fi/shared/data/file_storage.dart';
@@ -81,7 +82,7 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(8),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
@@ -96,7 +97,7 @@ class DateField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+          suffixIcon: const Icon(AppIcons.calendarBlank, size: 18),
         ),
         child: Text(formatDate(value)),
       ),
@@ -130,7 +131,7 @@ class ProofPickerField extends StatelessWidget {
               onChanged(picked);
             }
           },
-          icon: const Icon(Icons.attach_file_rounded),
+          icon: const Icon(AppIcons.paperclip),
           label: Text(file == null ? label : 'Change file'),
         ),
         const SizedBox(width: 12),
@@ -144,7 +145,7 @@ class ProofPickerField extends StatelessWidget {
           IconButton(
             tooltip: 'Remove file',
             onPressed: () => onChanged(null),
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.x),
           ),
       ],
     );

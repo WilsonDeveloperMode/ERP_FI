@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/models/app_profile.dart';
 import 'package:erp_fi/erp_shell/models/erp_menu_item.dart';
@@ -37,8 +38,8 @@ class ErpSidebar extends StatelessWidget {
         color: AppColors.sidebar,
         borderRadius: inDrawer
             ? const BorderRadius.only(
-                topRight: Radius.circular(24),
-                bottomRight: Radius.circular(24),
+                topRight: Radius.circular(10),
+                bottomRight: Radius.circular(10),
               )
             : null,
       ),
@@ -200,7 +201,7 @@ class _SidebarTileState extends State<_SidebarTile> {
             : _hovered
             ? Colors.white.withValues(alpha: 0.05)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: widget.rail
           ? Center(child: icon)
@@ -260,7 +261,7 @@ class _SidebarTileState extends State<_SidebarTile> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           onTap: widget.onTap,
           child: tile,
         ),
@@ -315,7 +316,7 @@ class _UserFooter extends StatelessWidget {
       tooltip: 'Sign out',
       onPressed: onSignOut,
       icon: Icon(
-        Icons.logout_rounded,
+        AppIcons.signOut,
         size: 20,
         color: Colors.white.withValues(alpha: 0.6),
       ),

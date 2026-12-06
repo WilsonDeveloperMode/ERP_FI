@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/contracts/data/contract_repository.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
@@ -48,14 +49,12 @@ class _ContractFileCardState extends State<ContractFileCard> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 Icon(
-                  hasFile
-                      ? Icons.picture_as_pdf_rounded
-                      : Icons.upload_file_rounded,
+                  hasFile ? AppIcons.filePdf : AppIcons.fileArrowUp,
                   color: hasFile ? AppColors.danger : AppColors.secondary,
                 ),
                 const SizedBox(width: 12),
@@ -75,13 +74,13 @@ class _ContractFileCardState extends State<ContractFileCard> {
                   if (hasFile)
                     TextButton.icon(
                       onPressed: _open,
-                      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                      icon: const Icon(AppIcons.arrowSquareOut, size: 18),
                       label: const Text('Open'),
                     ),
                   if (widget.canEdit)
                     TextButton.icon(
                       onPressed: _upload,
-                      icon: const Icon(Icons.upload_rounded, size: 18),
+                      icon: const Icon(AppIcons.uploadSimple, size: 18),
                       label: Text(hasFile ? 'Replace' : 'Upload PDF'),
                     ),
                 ],
