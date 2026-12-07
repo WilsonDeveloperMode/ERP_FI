@@ -7,6 +7,7 @@ import 'package:erp_fi/commissions/models/commission_models.dart';
 import 'package:erp_fi/dashboard/data/dashboard_repository.dart';
 import 'package:erp_fi/payments/models/payment_stage.dart';
 import 'package:erp_fi/shared/formatters.dart';
+import 'package:erp_fi/shared/widgets/form_fields.dart';
 import 'package:erp_fi/theme/app_theme.dart';
 
 Widget _loginApp(SignInCallback onSignIn) => MaterialApp(
@@ -205,6 +206,16 @@ void main() {
       expect(parseRupiahInput('1.250.000.000'), 1250000000);
       expect(parseRupiahInput('Rp 200.000'), 200000);
       expect(parseRupiahInput(''), isNull);
+      expect(parseRupiahInput('1.250.000,50'), 1250000.5);
+      expect(parseRupiahInput('Rp 200.000,05'), 200000.05);
+    });
+
+    test('rupiah shown as xxx.xxx.xxx,xx', () {
+      expect(formatRupiah(1250000000.5), endsWith('1.250.000.000,50'));
+      expect(RupiahInputFormatter.formatTyped('1250000'), '1.250.000');
+      expect(RupiahInputFormatter.formatTyped('1.250.000,'), '1.250.000,');
+      expect(RupiahInputFormatter.formatTyped('1250000,567'), '1.250.000,56');
+      expect(RupiahInputFormatter.formatTyped(''), '');
     });
 
     test('roles: admin and finance are managers', () {

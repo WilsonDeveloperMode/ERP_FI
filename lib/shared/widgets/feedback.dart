@@ -17,6 +17,7 @@ void showFailure(BuildContext context, String fallback, Object error) {
       'You do not have permission to do this.',
     PostgrestException e when e.code == '23505' => 'That entry already exists.',
     StorageException e => e.message,
+    PostgrestException e => e.message,
     _ => null,
   };
   _show(

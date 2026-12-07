@@ -135,7 +135,7 @@ class _ContractRowState extends State<_ContractRow> {
           [
             contract.projectTitle,
             formatDate(contract.contractDate),
-            if (contract.contractFilePath != null) 'PDF attached',
+            if (contract.contractFilePath != null) 'File attached',
           ].join('  ·  '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

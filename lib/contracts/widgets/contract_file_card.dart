@@ -3,13 +3,14 @@ import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/contracts/data/contract_repository.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
+import 'package:erp_fi/contracts/widgets/contract_form_dialog.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_panel.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_section_heading.dart';
 import 'package:erp_fi/shared/data/file_storage.dart';
 import 'package:erp_fi/shared/widgets/feedback.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
-/// The signed contract PDF: one file per contract.
+/// The signed contract file (PDF, photo or Excel): one file per contract.
 class ContractFileCard extends StatefulWidget {
   const ContractFileCard({
     required this.contract,
@@ -42,7 +43,7 @@ class _ContractFileCardState extends State<ContractFileCard> {
         children: [
           const ErpSectionHeading(
             title: 'Contract File',
-            subtitle: 'The signed contract PDF',
+            subtitle: 'The signed contract: PDF, photo or Excel',
           ),
           const SizedBox(height: 16),
           Container(
@@ -54,13 +55,13 @@ class _ContractFileCardState extends State<ContractFileCard> {
             child: Row(
               children: [
                 Icon(
-                  hasFile ? AppIcons.filePdf : AppIcons.fileArrowUp,
-                  color: hasFile ? AppColors.danger : AppColors.secondary,
+                  contractFileIcon(path),
+                  color: hasFile ? AppColors.primary : AppColors.secondary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    hasFile ? path.split('/').last : 'No PDF uploaded yet.',
+                    hasFile ? path.split('/').last : 'No file uploaded yet.',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -81,7 +82,7 @@ class _ContractFileCardState extends State<ContractFileCard> {
                     TextButton.icon(
                       onPressed: _upload,
                       icon: const Icon(AppIcons.uploadSimple, size: 18),
-                      label: Text(hasFile ? 'Replace' : 'Upload PDF'),
+                      label: Text(hasFile ? 'Replace' : 'Upload file'),
                     ),
                 ],
               ],
@@ -93,14 +94,16 @@ class _ContractFileCardState extends State<ContractFileCard> {
   }
 
   Future<void> _upload() async {
-    final file = await FileStorage.pick(extensions: const ['pdf']);
+    final file = await FileStorage.pick(
+      extensions: FileStorage.contractExtensions,
+    );
     if (file == null || !mounted) {
       return;
     }
     if (widget.contract.contractFilePath != null) {
       final confirmed = await confirmAction(
         context,
-        title: 'Replace contract PDF?',
+        title: 'Replace contract file?',
         message: 'The current file will be replaced by ${file.name}.',
         confirmLabel: 'Replace',
       );
@@ -116,11 +119,11 @@ class _ContractFileCardState extends State<ContractFileCard> {
       );
       widget.onUploaded(updated);
       if (mounted) {
-        showSuccess(context, 'Contract PDF uploaded.');
+        showSuccess(context, 'Contract file uploaded.');
       }
     } catch (error) {
       if (mounted) {
-        showFailure(context, 'Could not upload the PDF.', error);
+        showFailure(context, 'Could not upload the file.', error);
       }
     } finally {
       if (mounted) {
@@ -134,7 +137,7 @@ class _ContractFileCardState extends State<ContractFileCard> {
       await widget.repository.openContractFile(widget.contract);
     } catch (error) {
       if (mounted) {
-        showFailure(context, 'Could not open the PDF.', error);
+        showFailure(context, 'Could not open the file.', error);
       }
     }
   }

@@ -1,9 +1,10 @@
 import 'package:intl/intl.dart';
 
+/// Rupiah with Indonesian separators: `Rp 1.250.000.000,00`.
 final _rupiah = NumberFormat.currency(
   locale: 'id_ID',
   symbol: 'Rp ',
-  decimalDigits: 0,
+  decimalDigits: 2,
 );
 final _date = DateFormat('dd MMM yyyy');
 
@@ -25,13 +26,26 @@ double parseNumeric(Object? value) => switch (value) {
   _ => 0,
 };
 
-/// Reads digits from text like "Rp 1.250.000.000" or "1250000000".
+/// Reads an amount typed as "Rp 1.250.000.000,50", "1250000000" or "200,5".
+/// Dots are thousands separators; the comma starts the decimals (max 2).
 double? parseRupiahInput(String text) {
-  final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
-  if (digits.isEmpty) {
+  final comma = text.indexOf(',');
+  final whole = (comma < 0 ? text : text.substring(0, comma)).replaceAll(
+    RegExp(r'[^0-9]'),
+    '',
+  );
+  var decimals = comma < 0
+      ? ''
+      : text.substring(comma + 1).replaceAll(RegExp(r'[^0-9]'), '');
+  if (decimals.length > 2) {
+    decimals = decimals.substring(0, 2);
+  }
+  if (whole.isEmpty && decimals.isEmpty) {
     return null;
   }
-  return double.parse(digits);
+  return double.parse(
+    '${whole.isEmpty ? '0' : whole}.${decimals.isEmpty ? '0' : decimals}',
+  );
 }
 
 /// Short Indonesian form for big numbers: "Rp 1,25 M" (miliar), "Rp 250 jt".

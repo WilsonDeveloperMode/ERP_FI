@@ -18,6 +18,19 @@ The migration:
 - creates three private file buckets: `contract-files`, `payment-proofs`,
   `commission-proofs`
 
+## Apply the contract PIC change
+
+Paste all of `migrations/20261207000000_contract_pic.sql` into the SQL Editor
+and click **Run**. It adds the PIC (staff member in charge) to contracts and
+lets the PIC see their contracts.
+
+## Apply the contract number change
+
+Paste all of `migrations/20261207010000_contract_number_sequence.sql` into the
+SQL Editor and click **Run**. New contracts then get their number
+(`FI-2026-001`, `FI-2026-002`, ...) from the database, so two people can never
+get the same one.
+
 ## Create staff accounts
 
 1. **Authentication → Sign In / Providers**: turn off **Allow new users to sign
@@ -38,7 +51,7 @@ where id = (select id from auth.users where email = 'name@company.com');
 | | Admin | Finance | Staff |
 |---|---|---|---|
 | Customers | all | all | all |
-| Contracts | all | all | only ones they created or are assigned to |
+| Contracts | all | all | only ones they created, are PIC of, or are assigned to |
 | Payment stages | edit | edit | view, for their contracts |
 | Commission | edit | edit | only their own share and payouts |
 | Change roles | yes | no | no |

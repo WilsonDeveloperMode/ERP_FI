@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:erp_fi/auth/data/session_controller.dart';
+import 'package:erp_fi/commissions/models/commission_models.dart';
 import 'package:erp_fi/contracts/data/contract_repository.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/contracts/pages/contract_detail_page.dart';
@@ -12,6 +14,7 @@ import 'package:erp_fi/customers/widgets/customer_form_card.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_states.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_top_header.dart';
 import 'package:erp_fi/shared/formatters.dart';
+import 'package:erp_fi/shared/widgets/feedback.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class ContractWorkspacePage extends StatefulWidget {
@@ -39,6 +42,7 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
 
   final List<ContractRecord> _contracts = [];
   final List<Customer> _customers = [];
+  final List<StaffMember> _staff = [];
 
   bool _isLoading = true;
   bool _openedCreateOnStart = false;
@@ -132,6 +136,7 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
       final results = await Future.wait([
         _customerRepository.fetchCustomers(),
         _contractRepository.fetchContracts(),
+        _contractRepository.fetchStaff(),
       ]);
 
       if (!mounted) {
@@ -140,6 +145,7 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
 
       final customers = results[0] as List<Customer>;
       final contracts = results[1] as List<ContractRecord>;
+      final staff = results[2] as List<StaffMember>;
 
       setState(() {
         _customers
@@ -148,6 +154,9 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
         _contracts
           ..clear()
           ..addAll(contracts);
+        _staff
+          ..clear()
+          ..addAll(staff);
         _isLoading = false;
       });
 
@@ -173,21 +182,24 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
   }
 
   Future<void> _openCreateContractDialog() async {
-    final contract = await showDialog<ContractRecord>(
+    final result = await showDialog<ContractFormResult>(
       context: context,
       builder: (context) => ContractFormDialog(
         customers: _customers,
-        initialContractNumber: _nextContractNumber(),
+        staff: _staff,
+        defaultPicId: SessionScope.profileOf(this.context).id,
         onCreateCustomer: _openQuickCustomerDialog,
       ),
     );
 
-    if (contract == null) {
+    if (result == null) {
       return;
     }
 
     try {
-      final savedContract = await _contractRepository.createContract(contract);
+      var savedContract = await _contractRepository.createContract(
+        result.contract,
+      );
 
       if (!mounted) {
         return;
@@ -197,6 +209,30 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
         _contracts.insert(0, savedContract);
       });
 
+      final file = result.file;
+      if (file != null) {
+        try {
+          savedContract = await _contractRepository.uploadContractFile(
+            savedContract,
+            file,
+          );
+          _updateContract(savedContract);
+        } catch (error) {
+          if (mounted) {
+            showFailure(
+              context,
+              'Contract saved, but the file could not be uploaded. '
+              'Open the contract to upload it again.',
+              error,
+            );
+          }
+          return;
+        }
+        if (!mounted) {
+          return;
+        }
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
@@ -204,20 +240,11 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
           content: Text('${savedContract.contractNumber} saved successfully.'),
         ),
       );
-    } catch (_) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.danger,
-          content: Text(
-            'Failed to save contract. Check the contracts table and contract number uniqueness.',
-          ),
-        ),
-      );
+      showFailure(context, 'Failed to save contract.', error);
     }
   }
 
@@ -227,18 +254,13 @@ class _ContractWorkspacePageState extends State<ContractWorkspacePage> {
         builder: (_) => ContractDetailPage(
           contract: contract,
           customers: _customers,
+          staff: _staff,
           repository: _contractRepository,
           onContractUpdated: _updateContract,
           onCreateCustomer: _openQuickCustomerDialog,
         ),
       ),
     );
-  }
-
-  String _nextContractNumber() {
-    final year = DateTime.now().year;
-    final sequence = (_contracts.length + 1).toString().padLeft(3, '0');
-    return 'FI-$year-$sequence';
   }
 
   void _updateSearchQuery(String value) {

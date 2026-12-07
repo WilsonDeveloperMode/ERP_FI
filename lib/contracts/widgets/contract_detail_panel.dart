@@ -8,18 +8,13 @@ import 'package:erp_fi/erp_shell/widgets/erp_key_value_grid.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_panel.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_section_heading.dart';
 import 'package:erp_fi/erp_shell/widgets/erp_status_badge.dart';
+import 'package:erp_fi/shared/formatters.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class ContractDetailPanel extends StatelessWidget {
-  ContractDetailPanel({required this.contract, super.key})
-    : _currencyFormat = NumberFormat.currency(
-        locale: 'id_ID',
-        symbol: 'Rp ',
-        decimalDigits: 0,
-      );
+  const ContractDetailPanel({required this.contract, super.key});
 
   final ContractRecord? contract;
-  final NumberFormat _currencyFormat;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +54,7 @@ class ContractDetailPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: ErpSectionHeading(
-                  title: selectedContract.subject,
+                  title: selectedContract.projectTitle,
                   subtitle: selectedContract.contractNumber,
                 ),
               ),
@@ -68,57 +63,40 @@ class ContractDetailPanel extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           ErpKeyValueGrid(entries: _buildSummaryEntries(selectedContract)),
-          const SizedBox(height: 20),
-          _DetailCard(
-            title: 'Intro',
-            child: Text(
-              selectedContract.introMessage.isEmpty
-                  ? 'No opening paragraph added.'
-                  : selectedContract.introMessage,
+          // Older contracts were written as full offers; keep showing that
+          // content when it exists.
+          if (selectedContract.introMessage.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _DetailCard(
+              title: 'Intro',
+              child: Text(selectedContract.introMessage),
             ),
-          ),
-          const SizedBox(height: 16),
-          _DetailCard(
-            title: 'Recipient',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  selectedContract.recipientName,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(selectedContract.recipientAddress),
-              ],
+          ],
+          if (selectedContract.sections.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _DetailCard(
+              title: 'Scope of Work',
+              child: Column(
+                children: selectedContract.sections
+                    .map((section) => _SectionBlock(section: section))
+                    .toList(),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          _DetailCard(
-            title: 'Scope of Work',
-            child: Column(
-              children: selectedContract.sections
-                  .map((section) => _SectionBlock(section: section))
-                  .toList(),
+          ],
+          if (selectedContract.materialDetails.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _DetailCard(
+              title: 'Material Details',
+              child: Text(selectedContract.materialDetails),
             ),
-          ),
-          const SizedBox(height: 16),
-          _DetailCard(
-            title: 'Material Details',
-            child: Text(
-              selectedContract.materialDetails.isEmpty
-                  ? 'No material details added.'
-                  : selectedContract.materialDetails,
+          ],
+          if (selectedContract.closingNotes.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _DetailCard(
+              title: 'Closing Notes',
+              child: Text(selectedContract.closingNotes),
             ),
-          ),
-          const SizedBox(height: 16),
-          _DetailCard(
-            title: 'Closing Notes',
-            child: Text(
-              selectedContract.closingNotes.isEmpty
-                  ? 'No closing notes added.'
-                  : selectedContract.closingNotes,
-            ),
-          ),
+          ],
         ],
       ),
     );
@@ -127,14 +105,13 @@ class ContractDetailPanel extends StatelessWidget {
   List<KeyValueEntry> _buildSummaryEntries(ContractRecord contract) {
     return [
       KeyValueEntry('Customer', contract.customerName),
-      KeyValueEntry('Project / Title', contract.projectTitle),
+      KeyValueEntry('Project Title', contract.projectTitle),
+      KeyValueEntry('Value', formatRupiah(contract.totalAmount)),
+      KeyValueEntry('PIC', contract.picName.isEmpty ? '-' : contract.picName),
       KeyValueEntry(
         'Contract Date',
         DateFormat('dd MMMM yyyy').format(contract.contractDate),
       ),
-      KeyValueEntry('City', contract.city),
-      KeyValueEntry('Total', _currencyFormat.format(contract.totalAmount)),
-      KeyValueEntry('Sections', '${contract.sections.length}'),
     ];
   }
 }

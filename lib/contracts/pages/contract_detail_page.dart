@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/auth/data/session_controller.dart';
+import 'package:erp_fi/commissions/models/commission_models.dart';
 import 'package:erp_fi/commissions/widgets/contract_commission_panel.dart';
 import 'package:erp_fi/contracts/data/contract_repository.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
@@ -10,12 +11,14 @@ import 'package:erp_fi/contracts/widgets/contract_file_card.dart';
 import 'package:erp_fi/contracts/widgets/contract_form_dialog.dart';
 import 'package:erp_fi/customers/models/customer.dart';
 import 'package:erp_fi/payments/widgets/payment_panel.dart';
+import 'package:erp_fi/shared/widgets/feedback.dart';
 import 'package:erp_fi/theme/app_colors.dart';
 
 class ContractDetailPage extends StatefulWidget {
   const ContractDetailPage({
     required this.contract,
     required this.customers,
+    required this.staff,
     required this.repository,
     required this.onContractUpdated,
     required this.onCreateCustomer,
@@ -24,6 +27,7 @@ class ContractDetailPage extends StatefulWidget {
 
   final ContractRecord contract;
   final List<Customer> customers;
+  final List<StaffMember> staff;
   final ContractRepository repository;
   final ValueChanged<ContractRecord> onContractUpdated;
   final Future<Customer?> Function() onCreateCustomer;
@@ -84,7 +88,7 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _contract.subject,
+                                _contract.projectTitle,
                                 style: theme.textTheme.headlineMedium?.copyWith(
                                   color: AppColors.ink,
                                 ),
@@ -147,53 +151,43 @@ class _ContractDetailPageState extends State<ContractDetailPage> {
   }
 
   Future<void> _openEditDialog() async {
-    final updatedContract = await showDialog<ContractRecord>(
+    final result = await showDialog<ContractFormResult>(
       context: context,
       builder: (context) => ContractFormDialog(
         customers: widget.customers,
-        initialContractNumber: _contract.contractNumber,
+        staff: widget.staff,
         initialContract: _contract,
         onCreateCustomer: widget.onCreateCustomer,
       ),
     );
 
-    if (updatedContract == null) {
+    if (result == null) {
       return;
     }
 
     try {
-      final savedContract = await widget.repository.updateContract(
-        updatedContract,
+      var savedContract = await widget.repository.updateContract(
+        result.contract,
       );
+      final file = result.file;
+      if (file != null) {
+        savedContract = await widget.repository.uploadContractFile(
+          savedContract,
+          file,
+        );
+      }
       if (!mounted) {
         return;
       }
 
-      setState(() {
-        _contract = savedContract;
-      });
-
-      widget.onContractUpdated(savedContract);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.success,
-          content: Text('Contract updated successfully.'),
-        ),
-      );
-    } catch (_) {
+      _applyContract(savedContract);
+      showSuccess(context, 'Contract updated successfully.');
+    } catch (error) {
       if (!mounted) {
         return;
       }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.danger,
-          content: Text('Failed to update contract in Supabase.'),
-        ),
-      );
+      showFailure(context, 'Failed to update contract.', error);
+      _reloadContract();
     }
   }
 }

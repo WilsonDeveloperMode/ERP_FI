@@ -56,6 +56,8 @@ class ContractRecord {
     this.contractFilePath,
     this.commissionPool = 0,
     this.createdBy,
+    this.picId,
+    this.picName = '',
   });
 
   /// Contract statuses from the PDD.
@@ -86,6 +88,13 @@ class ContractRecord {
   final double commissionPool;
   final String? createdBy;
 
+  /// Staff member in charge of this contract (row in `public.profiles`).
+  final String? picId;
+  final String picName;
+
+  /// Columns to select, with the PIC's name joined from `profiles`.
+  static const selectColumns = '*, pic:profiles!pic_id(full_name)';
+
   ContractRecord copyWith({
     String? id,
     String? customerId,
@@ -106,6 +115,8 @@ class ContractRecord {
     DateTime? createdAt,
     String? contractFilePath,
     double? commissionPool,
+    String? picId,
+    String? picName,
   }) {
     return ContractRecord(
       id: id ?? this.id,
@@ -128,6 +139,8 @@ class ContractRecord {
       contractFilePath: contractFilePath ?? this.contractFilePath,
       commissionPool: commissionPool ?? this.commissionPool,
       createdBy: createdBy,
+      picId: picId ?? this.picId,
+      picName: picName ?? this.picName,
     );
   }
 
@@ -163,11 +176,20 @@ class ContractRecord {
       contractFilePath: map['contract_file_path'] as String?,
       commissionPool: parseNumeric(map['commission_pool']),
       createdBy: map['created_by'] as String?,
+      picId: map['pic_id'] as String?,
+      picName:
+          ((map['pic'] as Map<String, dynamic>?)?['full_name'] as String?) ??
+          '',
     );
   }
 
+  /// Leaves out an empty contract number: the database assigns the next one.
   Map<String, dynamic> toInsertMap() {
-    return _toDatabaseMap();
+    final map = _toDatabaseMap();
+    if (contractNumber.trim().isEmpty) {
+      map.remove('contract_number');
+    }
+    return map;
   }
 
   Map<String, dynamic> toUpdateMap() {
@@ -191,6 +213,7 @@ class ContractRecord {
       'intro_message': introMessage.isEmpty ? null : introMessage,
       'material_details': materialDetails.isEmpty ? null : materialDetails,
       'closing_notes': closingNotes.isEmpty ? null : closingNotes,
+      'pic_id': picId,
     };
   }
 }

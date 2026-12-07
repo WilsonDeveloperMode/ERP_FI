@@ -1,21 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:erp_fi/theme/app_icons.dart';
 
+import 'package:erp_fi/commissions/models/commission_models.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
 import 'package:erp_fi/customers/models/customer.dart';
+import 'package:erp_fi/shared/data/file_storage.dart';
+import 'package:erp_fi/shared/formatters.dart';
+import 'package:erp_fi/shared/widgets/form_fields.dart';
 import 'package:erp_fi/theme/app_colors.dart';
+
+/// What the contract form returns: the contract and, if one was picked,
+/// the contract file to upload once the contract is saved.
+class ContractFormResult {
+  const ContractFormResult({required this.contract, this.file});
+
+  final ContractRecord contract;
+  final PickedUpload? file;
+}
 
 class ContractFormDialog extends StatefulWidget {
   const ContractFormDialog({
     required this.customers,
-    required this.initialContractNumber,
+    required this.staff,
+    this.defaultPicId,
     this.initialContract,
     this.onCreateCustomer,
     super.key,
   });
 
   final List<Customer> customers;
-  final String initialContractNumber;
+
+  /// Staff to choose the PIC from.
+  final List<StaffMember> staff;
+
+  /// PIC picked for a new contract: normally the logged-in staff member.
+  final String? defaultPicId;
   final ContractRecord? initialContract;
   final Future<Customer?> Function()? onCreateCustomer;
 
@@ -25,33 +44,24 @@ class ContractFormDialog extends StatefulWidget {
 
 class _ContractFormDialogState extends State<ContractFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _contractNumberController;
-  final _subjectController = TextEditingController();
   final _projectTitleController = TextEditingController();
-  final _cityController = TextEditingController(text: 'Surabaya');
-  final _recipientNameController = TextEditingController();
-  final _recipientAddressController = TextEditingController();
-  final _introController = TextEditingController();
-  final _materialDetailsController = TextEditingController();
-  final _closingNotesController = TextEditingController();
-  final _totalAmountController = TextEditingController();
-  final List<_SectionInput> _sections = [];
+  final _valueController = TextEditingController();
 
   late List<Customer> _availableCustomers;
   Customer? _selectedCustomer;
-  DateTime _contractDate = DateTime.now();
+  String? _picId;
+  PickedUpload? _pickedFile;
   String _selectedStatus = ContractRecord.statuses.first;
   String? _customerError;
+  String? _fileError;
 
   bool get _isEditing => widget.initialContract != null;
+  bool get _hasExistingFile => widget.initialContract?.contractFilePath != null;
 
   @override
   void initState() {
     super.initState();
     _availableCustomers = List<Customer>.from(widget.customers);
-    _contractNumberController = TextEditingController(
-      text: widget.initialContractNumber,
-    );
     _seedInitialState();
   }
 
@@ -65,19 +75,8 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
 
   @override
   void dispose() {
-    _contractNumberController.dispose();
-    _subjectController.dispose();
     _projectTitleController.dispose();
-    _cityController.dispose();
-    _recipientNameController.dispose();
-    _recipientAddressController.dispose();
-    _introController.dispose();
-    _materialDetailsController.dispose();
-    _closingNotesController.dispose();
-    _totalAmountController.dispose();
-    for (final section in _sections) {
-      section.dispose();
-    }
+    _valueController.dispose();
     super.dispose();
   }
 
@@ -89,7 +88,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 940, maxHeight: 860),
+        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 820),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -102,6 +101,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
               : Form(
                   key: _formKey,
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -117,9 +117,8 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  _isEditing
-                                      ? 'Update project scope, pricing, materials, and customer-facing details.'
-                                      : 'Create a customer-based contract using the same structure as your sample offer.',
+                                  widget.initialContract?.contractNumber ??
+                                      'Contract number is assigned when saved',
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: AppColors.textSecondary,
                                   ),
@@ -134,52 +133,79 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                         ],
                       ),
                       const SizedBox(height: 18),
-                      Expanded(
+                      Flexible(
                         child: SingleChildScrollView(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildHeaderFields(),
-                              const SizedBox(height: 20),
-                              _buildTextArea(
-                                controller: _introController,
-                                label: 'Opening paragraph',
-                                minLines: 2,
-                              ),
-                              const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'Contract sections',
-                                      style: theme.textTheme.titleMedium,
-                                    ),
-                                  ),
-                                  TextButton.icon(
-                                    onPressed: _addSection,
-                                    icon: const Icon(AppIcons.plus),
-                                    label: const Text('Add section'),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              ..._buildSectionEditors(),
-                              const SizedBox(height: 8),
-                              _buildTextArea(
-                                controller: _materialDetailsController,
-                                label: 'Material details / options',
-                                hintText:
-                                    'Example: Aluminium glass doors, timber veneer doors, PVC protection, toe kick details.',
-                                minLines: 3,
+                              _buildCustomerField(context),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _projectTitleController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Project title',
+                                ),
+                                validator: (value) => _requiredValue(
+                                  value,
+                                  'Enter the project title.',
+                                ),
                               ),
                               const SizedBox(height: 16),
-                              _buildTextArea(
-                                controller: _closingNotesController,
-                                label: 'Closing notes',
-                                hintText:
-                                    'Example: Installation included, protection from moisture, thank-you note.',
-                                minLines: 3,
+                              RupiahField(
+                                controller: _valueController,
+                                label: 'Contract value',
+                                validator: (value) =>
+                                    value == null || value <= 0
+                                    ? 'Enter the contract value.'
+                                    : null,
                               ),
+                              const SizedBox(height: 16),
+                              DropdownButtonFormField<String>(
+                                initialValue: _picId,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'PIC',
+                                  hintText: 'Staff member in charge',
+                                ),
+                                items: [
+                                  for (final member in widget.staff)
+                                    DropdownMenuItem(
+                                      value: member.id,
+                                      child: Text(
+                                        member.label,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _picId = value),
+                                validator: (value) =>
+                                    value == null ? 'Choose the PIC.' : null,
+                              ),
+                              if (_isEditing) ...[
+                                const SizedBox(height: 16),
+                                DropdownButtonFormField<String>(
+                                  initialValue: _selectedStatus,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Status',
+                                  ),
+                                  items: [
+                                    for (final status
+                                        in ContractRecord.statuses)
+                                      DropdownMenuItem(
+                                        value: status,
+                                        child: Text(status),
+                                      ),
+                                  ],
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _selectedStatus = value);
+                                    }
+                                  },
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              _buildFileField(context),
                             ],
                           ),
                         ),
@@ -212,184 +238,81 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   void _seedInitialState() {
     final initialContract = widget.initialContract;
     if (initialContract == null) {
-      _introController.text =
-          'Menindaklanjuti pembicaraan kita, dengan ini kami mengajukan perincian pekerjaan sebagai berikut:';
       if (_availableCustomers.isNotEmpty) {
         _selectedCustomer = _availableCustomers.first;
-        _applyCustomer(_selectedCustomer!);
       }
-      _addSection();
+      _picId = _staffIdOrNull(widget.defaultPicId);
       return;
     }
 
-    Customer? matchedCustomer;
     for (final customer in _availableCustomers) {
       if (customer.id == initialContract.customerId) {
-        matchedCustomer = customer;
+        _selectedCustomer = customer;
         break;
       }
     }
-    _selectedCustomer = matchedCustomer;
-    _contractNumberController.text = initialContract.contractNumber;
-    _subjectController.text = initialContract.subject;
     _projectTitleController.text = initialContract.projectTitle;
-    _cityController.text = initialContract.city;
-    _recipientNameController.text = initialContract.recipientName;
-    _recipientAddressController.text = initialContract.recipientAddress;
-    _introController.text = initialContract.introMessage;
-    _materialDetailsController.text = initialContract.materialDetails;
-    _closingNotesController.text = initialContract.closingNotes;
-    _totalAmountController.text = initialContract.totalAmount.toStringAsFixed(
-      0,
-    );
-    _contractDate = initialContract.contractDate;
+    _picId = _staffIdOrNull(initialContract.picId);
+    _valueController.text = RupiahField.format(initialContract.totalAmount);
     _selectedStatus = ContractRecord.statuses.contains(initialContract.status)
         ? initialContract.status
         : ContractRecord.statuses.first;
-
-    for (final section in initialContract.sections) {
-      _sections.add(
-        _SectionInput(
-          title: section.title,
-          items: section.lineItems.join('\n'),
-          finish: section.finish,
-          notes: section.sectionNotes,
-        ),
-      );
-    }
-
-    if (_sections.isEmpty) {
-      _addSection();
-    }
   }
 
-  Widget _buildHeaderFields() {
+  Widget _buildFileField(BuildContext context) {
+    final picked = _pickedFile;
+    final existingPath = widget.initialContract?.contractFilePath;
+    final label = picked != null
+        ? picked.name
+        : existingPath != null
+        ? '${existingPath.split('/').last} (current)'
+        : 'No file chosen';
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextFormField(
-          controller: _projectTitleController,
-          textAlign: TextAlign.center,
+        Text(
+          'Contract file',
           style: Theme.of(
             context,
-          ).textTheme.headlineSmall?.copyWith(color: AppColors.ink),
-          decoration: const InputDecoration(
-            labelText: 'Project title',
-            hintText: 'Enter project title',
-            alignLabelWithHint: true,
+          ).textTheme.labelLarge?.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.canvas,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: _fileError == null ? AppColors.border : AppColors.danger,
+            ),
           ),
-          validator: (value) =>
-              _requiredValue(value, 'Enter the project title.'),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildCustomerField(context)),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                controller: _contractNumberController,
-                decoration: const InputDecoration(labelText: 'Contract number'),
-                validator: (value) =>
-                    _requiredValue(value, 'Enter a contract number.'),
+          child: Row(
+            children: [
+              Icon(
+                contractFileIcon(picked?.name ?? existingPath),
+                color: AppColors.secondary,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _subjectController,
-                decoration: const InputDecoration(labelText: 'Subject / Hal'),
-                validator: (value) =>
-                    _requiredValue(value, 'Enter the subject.'),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                controller: _cityController,
-                decoration: const InputDecoration(labelText: 'City'),
-                validator: (value) => _requiredValue(value, 'Enter the city.'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: _selectedStatus,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: [
-                  for (final status in ContractRecord.statuses)
-                    DropdownMenuItem(value: status, child: Text(status)),
-                ],
-                onChanged: (value) {
-                  if (value == null) {
-                    return;
-                  }
-
-                  setState(() {
-                    _selectedStatus = value;
-                  });
-                },
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: _pickDate,
-                child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Contract date'),
-                  child: Text(_dateLabel(_contractDate)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+              TextButton.icon(
+                onPressed: _pickFile,
+                icon: const Icon(AppIcons.uploadSimple, size: 18),
+                label: Text(
+                  picked != null || existingPath != null ? 'Change' : 'Choose',
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _recipientNameController,
-                decoration: const InputDecoration(labelText: 'Recipient name'),
-                validator: (value) =>
-                    _requiredValue(value, 'Enter the recipient name.'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _buildTextArea(
-          controller: _recipientAddressController,
-          label: 'Recipient address',
-          minLines: 2,
-        ),
-        const SizedBox(height: 16),
-        TextFormField(
-          controller: _totalAmountController,
-          decoration: const InputDecoration(
-            labelText: 'Total amount',
-            hintText: 'Example: 1250000000',
+            ],
           ),
-          keyboardType: TextInputType.number,
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) {
-              return 'Enter the total amount.';
-            }
-
-            final normalized = value!.replaceAll(',', '').trim();
-            if (double.tryParse(normalized) == null) {
-              return 'Enter numbers only.';
-            }
-
-            return null;
-          },
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _fileError ?? 'PDF, photo (JPG/PNG) or Excel (XLS/XLSX).',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: _fileError == null
+                ? AppColors.textSecondary
+                : AppColors.danger,
+          ),
         ),
       ],
     );
@@ -423,39 +346,20 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                     : AppColors.danger,
               ),
             ),
-            child: selectedCustomer == null
-                ? const Text('Choose customer')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        selectedCustomer.fullName,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppColors.ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        selectedCustomer.contactPerson?.trim().isNotEmpty ==
-                                true
-                            ? selectedCustomer.contactPerson!
-                            : selectedCustomer.contactNumber,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        selectedCustomer.primaryAddress,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedCustomer?.fullName ?? 'Choose customer',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                ),
+                const Icon(AppIcons.magnifyingGlass, size: 18),
+              ],
+            ),
           ),
         ),
         if (_customerError != null) ...[
@@ -467,127 +371,22 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
             ).textTheme.bodySmall?.copyWith(color: AppColors.danger),
           ),
         ],
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            SizedBox(
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: _pickCustomer,
-                icon: const Icon(AppIcons.magnifyingGlass),
-                label: Text(
-                  selectedCustomer == null ? 'Find customer' : 'Change',
-                ),
-              ),
+        if (widget.onCreateCustomer != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _createCustomerQuick,
+              icon: const Icon(AppIcons.userPlus, size: 18),
+              label: const Text('New customer'),
             ),
-            SizedBox(
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: _createCustomerQuick,
-                icon: const Icon(AppIcons.userPlus),
-                label: const Text('New customer'),
-              ),
-            ),
-          ],
-        ),
+          ),
       ],
     );
   }
 
-  List<Widget> _buildSectionEditors() {
-    return _sections.asMap().entries.map((entry) {
-      final index = entry.key;
-      final section = entry.value;
-
-      return Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Section ${index + 1}',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-                if (_sections.length > 1)
-                  IconButton(
-                    onPressed: () => _removeSection(index),
-                    icon: const Icon(AppIcons.trash),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: section.titleController,
-              decoration: const InputDecoration(labelText: 'Area / room title'),
-              validator: (value) =>
-                  _requiredValue(value, 'Enter the section title.'),
-            ),
-            const SizedBox(height: 14),
-            _buildTextArea(
-              controller: section.itemsController,
-              label: 'Items (one line per item)',
-              hintText:
-                  'Example:\nWardrobe 1 Uk. (224x60x270)\nCermin Full Dinding Euro Grey Uk. (252x240)',
-              minLines: 4,
-              validator: (value) {
-                final lines = _linesFrom(value ?? '');
-                return lines.isEmpty ? 'Enter at least one item.' : null;
-              },
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: section.finishController,
-              decoration: const InputDecoration(
-                labelText: 'Finish / option summary',
-              ),
-            ),
-            const SizedBox(height: 14),
-            _buildTextArea(
-              controller: section.notesController,
-              label: 'Section notes',
-              minLines: 2,
-            ),
-          ],
-        ),
-      );
-    }).toList();
-  }
-
-  Widget _buildTextArea({
-    required TextEditingController controller,
-    required String label,
-    String? hintText,
-    int minLines = 3,
-    FormFieldValidator<String>? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      minLines: minLines,
-      maxLines: minLines + 2,
-      validator: validator,
-      decoration: InputDecoration(labelText: label, hintText: hintText),
-    );
-  }
-
-  void _applyCustomer(Customer customer) {
-    _recipientNameController.text =
-        customer.contactPerson?.trim().isNotEmpty == true
-        ? customer.contactPerson!
-        : customer.fullName;
-    _recipientAddressController.text = customer.primaryAddress;
-    _customerError = null;
+  /// The id, if it belongs to someone in the staff list.
+  String? _staffIdOrNull(String? id) {
+    return widget.staff.any((member) => member.id == id) ? id : null;
   }
 
   Future<void> _pickCustomer() async {
@@ -605,7 +404,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
 
     setState(() {
       _selectedCustomer = customer;
-      _applyCustomer(customer);
+      _customerError = null;
     });
   }
 
@@ -623,114 +422,77 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
     setState(() {
       _availableCustomers = [customer, ..._availableCustomers];
       _selectedCustomer = customer;
-      _applyCustomer(customer);
+      _customerError = null;
     });
   }
 
-  void _addSection() {
-    setState(() {
-      _sections.add(_SectionInput());
-    });
-  }
-
-  void _removeSection(int index) {
-    setState(() {
-      final removed = _sections.removeAt(index);
-      removed.dispose();
-    });
-  }
-
-  Future<void> _pickDate() async {
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _contractDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+  Future<void> _pickFile() async {
+    final file = await FileStorage.pick(
+      extensions: FileStorage.contractExtensions,
     );
-
-    if (pickedDate == null) {
+    if (file == null || !mounted) {
       return;
     }
-
     setState(() {
-      _contractDate = pickedDate;
+      _pickedFile = file;
+      _fileError = null;
     });
   }
 
   void _submit() {
     final hasValidForm = _formKey.currentState!.validate();
     final customer = _selectedCustomer;
+    final needsFile = _pickedFile == null && !_hasExistingFile;
 
     setState(() {
       _customerError = customer == null ? 'Please choose a customer.' : null;
+      _fileError = needsFile ? 'Upload the contract file.' : null;
     });
 
-    if (!hasValidForm || customer == null) {
+    if (!hasValidForm || customer == null || needsFile) {
       return;
     }
 
-    final normalizedAmount = _totalAmountController.text
-        .replaceAll(',', '')
-        .trim();
+    final projectTitle = _projectTitleController.text.trim();
     final initialContract = widget.initialContract;
+    final base =
+        initialContract ??
+        ContractRecord(
+          id: '',
+          customerId: customer.id,
+          customerName: customer.fullName,
+          recipientName: '',
+          recipientAddress: '',
+          contractNumber: '',
+          subject: projectTitle,
+          projectTitle: projectTitle,
+          city: 'Surabaya',
+          status: ContractRecord.statuses.first,
+          contractDate: DateTime.now(),
+          totalAmount: 0,
+          sections: const [],
+          createdAt: DateTime.now(),
+        );
 
-    final contract = ContractRecord(
-      id: initialContract?.id ?? '',
+    final pic = widget.staff.firstWhere((member) => member.id == _picId);
+    final contract = base.copyWith(
       customerId: customer.id,
       customerName: customer.fullName,
-      recipientName: _recipientNameController.text.trim(),
-      recipientAddress: _recipientAddressController.text.trim(),
-      contractNumber: _contractNumberController.text.trim(),
-      subject: _subjectController.text.trim(),
-      projectTitle: _projectTitleController.text.trim(),
-      city: _cityController.text.trim(),
+      recipientName: customer.contactPerson?.trim().isNotEmpty == true
+          ? customer.contactPerson!.trim()
+          : customer.fullName,
+      picId: pic.id,
+      picName: pic.fullName,
+      recipientAddress: customer.primaryAddress,
+      subject: projectTitle,
+      projectTitle: projectTitle,
       status: _selectedStatus,
-      contractDate: _contractDate,
-      totalAmount: double.parse(normalizedAmount),
-      sections: _sections
-          .map(
-            (section) => ContractSection(
-              title: section.titleController.text.trim(),
-              lineItems: _linesFrom(section.itemsController.text),
-              finish: section.finishController.text.trim(),
-              sectionNotes: section.notesController.text.trim(),
-            ),
-          )
-          .toList(),
-      introMessage: _introController.text.trim(),
-      materialDetails: _materialDetailsController.text.trim(),
-      closingNotes: _closingNotesController.text.trim(),
-      createdAt: initialContract?.createdAt ?? DateTime.now(),
+      totalAmount: parseRupiahInput(_valueController.text),
     );
 
-    Navigator.of(context).pop(contract);
-  }
-
-  String _dateLabel(DateTime value) {
-    final month = switch (value.month) {
-      1 => 'Jan',
-      2 => 'Feb',
-      3 => 'Mar',
-      4 => 'Apr',
-      5 => 'May',
-      6 => 'Jun',
-      7 => 'Jul',
-      8 => 'Aug',
-      9 => 'Sep',
-      10 => 'Oct',
-      11 => 'Nov',
-      _ => 'Dec',
-    };
-
-    return '${value.day.toString().padLeft(2, '0')} $month ${value.year}';
-  }
-
-  List<String> _linesFrom(String rawValue) {
-    return rawValue
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
+    Navigator.of(
+      context,
+    ).pop(ContractFormResult(contract: contract, file: _pickedFile));
   }
 
   String? _requiredValue(String? value, String message) {
@@ -742,28 +504,18 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   }
 }
 
-class _SectionInput {
-  _SectionInput({
-    String title = '',
-    String items = '',
-    String finish = '',
-    String notes = '',
-  }) : titleController = TextEditingController(text: title),
-       itemsController = TextEditingController(text: items),
-       finishController = TextEditingController(text: finish),
-       notesController = TextEditingController(text: notes);
-
-  final TextEditingController titleController;
-  final TextEditingController itemsController;
-  final TextEditingController finishController;
-  final TextEditingController notesController;
-
-  void dispose() {
-    titleController.dispose();
-    itemsController.dispose();
-    finishController.dispose();
-    notesController.dispose();
-  }
+/// Icon for a contract file, by its extension.
+IconData contractFileIcon(String? name) {
+  final ext = name == null || !name.contains('.')
+      ? ''
+      : name.split('.').last.toLowerCase();
+  return switch (ext) {
+    'pdf' => AppIcons.filePdf,
+    'jpg' || 'jpeg' || 'png' || 'webp' || 'heic' => AppIcons.fileImage,
+    'xls' || 'xlsx' => AppIcons.fileXls,
+    '' => AppIcons.fileArrowUp,
+    _ => AppIcons.fileText,
+  };
 }
 
 class _CustomerPickerDialog extends StatefulWidget {

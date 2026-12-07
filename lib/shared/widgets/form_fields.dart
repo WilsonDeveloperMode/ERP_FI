@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:erp_fi/theme/app_icons.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import 'package:erp_fi/shared/data/file_storage.dart';
 import 'package:erp_fi/shared/formatters.dart';
 
-/// Text field for Rupiah amounts. Shows thousands separators as you type.
+/// Text field for Rupiah amounts in the form `1.250.000.000,50`:
+/// dots between thousands are added as you type, a comma starts the cents.
 class RupiahField extends StatelessWidget {
   const RupiahField({
     required this.controller,
@@ -24,11 +26,8 @@ class RupiahField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        _ThousandsFormatter(),
-      ],
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [RupiahInputFormatter()],
       decoration: InputDecoration(
         labelText: label,
         prefixText: 'Rp ',
@@ -44,25 +43,49 @@ class RupiahField extends StatelessWidget {
     );
   }
 
+  /// `1250000000.5` → `1.250.000.000,50`, for pre-filling the field.
   static String format(double value) =>
-      formatRupiah(value).replaceFirst('Rp ', '').trim();
+      formatRupiah(value).replaceFirst('Rp', '').trim();
 }
 
-class _ThousandsFormatter extends TextInputFormatter {
+/// Formats typed amounts as `xxx.xxx.xxx,xx`.
+class RupiahInputFormatter extends TextInputFormatter {
+  static final _thousands = NumberFormat('#,##0', 'id_ID');
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final value = parseRupiahInput(newValue.text);
-    if (value == null) {
-      return const TextEditingValue();
-    }
-    final text = RupiahField.format(value);
+    final text = formatTyped(newValue.text);
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
+  }
+
+  /// Keeps what was typed (including a trailing comma or one cent digit)
+  /// and only fixes the separators.
+  static String formatTyped(String raw) {
+    final comma = raw.indexOf(',');
+    final hasComma = comma >= 0;
+    final whole = (hasComma ? raw.substring(0, comma) : raw).replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+    var cents = hasComma
+        ? raw.substring(comma + 1).replaceAll(RegExp(r'[^0-9]'), '')
+        : '';
+    if (cents.length > 2) {
+      cents = cents.substring(0, 2);
+    }
+    if (whole.isEmpty && !hasComma) {
+      return '';
+    }
+    final wholeText = _thousands.format(
+      whole.isEmpty ? 0 : BigInt.parse(whole).toInt(),
+    );
+    return hasComma ? '$wholeText,$cents' : wholeText;
   }
 }
 

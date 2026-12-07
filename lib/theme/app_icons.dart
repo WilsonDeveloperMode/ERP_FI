@@ -99,6 +99,16 @@ abstract final class AppIcons {
     fontFamily: _light,
     fontPackage: _package,
   );
+  static const IconData fileImage = IconData(
+    0xea24,
+    fontFamily: _light,
+    fontPackage: _package,
+  );
+  static const IconData fileXls = IconData(
+    0xeb22,
+    fontFamily: _light,
+    fontPackage: _package,
+  );
   static const IconData fileText = IconData(
     0xe23a,
     fontFamily: _light,
