@@ -114,15 +114,16 @@ class _DashboardPageState extends State<DashboardPage> {
                   onPressed: () => Scaffold.of(context).openDrawer(),
                 ),
               ),
-        title: Semantics(
-          label: 'Francis Interior',
-          image: true,
-          child: Image.asset(
-            'assets/images/francis-interior-icon.png',
-            height: 44,
-            fit: BoxFit.contain,
-          ),
-        ),
+        // On wide screens the crest is already in the sidebar.
+        title: isWide
+            ? null
+            : Image.asset(
+                'assets/images/francis-crest.png',
+                height: 44,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+                semanticLabel: 'Francis Interior',
+              ),
         actions: [
           if (!_isOnline) const _ConnectionStatusChip(isOnline: false),
           const SizedBox(width: 8),
@@ -478,10 +479,10 @@ class _ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.ink,
       backgroundImage: imageBytes != null ? MemoryImage(imageBytes!) : null,
       child: imageBytes == null
-          ? Icon(AppIcons.user, size: radius, color: Colors.white)
+          ? Icon(AppIcons.user, size: radius, color: AppColors.goldLight)
           : null,
     );
   }
@@ -512,7 +513,7 @@ class _ProfileActionCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: const [
           BoxShadow(
             color: AppColors.shadow,
@@ -637,7 +638,7 @@ class _ProfileActionButton extends StatelessWidget {
           foregroundColor: AppColors.ink,
           side: const BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),

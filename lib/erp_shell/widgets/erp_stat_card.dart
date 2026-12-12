@@ -28,23 +28,23 @@ class ErpStatCard extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: Ink(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Thin accent line instead of an icon tile.
-                Container(height: 2, color: color),
+                // Accent band instead of an icon tile.
+                Container(height: 3, color: color),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
                   child: Column(
@@ -77,10 +77,11 @@ class ErpStatCard extends StatelessWidget {
                         child: Text(
                           value,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.8,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontSize: 36,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                              FontFeature.liningFigures(),
+                            ],
                           ),
                         ),
                       ),

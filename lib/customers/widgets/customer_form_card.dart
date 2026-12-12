@@ -83,7 +83,7 @@ class _CustomerFormCardState extends State<CustomerFormCard> {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
       child: SingleChildScrollView(

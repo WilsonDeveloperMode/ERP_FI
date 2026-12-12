@@ -5,37 +5,40 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 ThemeData buildAppTheme() {
-  // DM Sans: the font francisinterior.com uses. Rounded and easy to read.
+  // Headings use a tall serif like the showroom lettering; everything else
+  // stays in DM Sans so tables and forms are easy to read.
   final baseTextTheme = GoogleFonts.dmSansTextTheme().apply(
     bodyColor: AppColors.textPrimary,
     displayColor: AppColors.ink,
   );
   final textTheme = baseTextTheme.copyWith(
-    headlineLarge: GoogleFonts.dmSans(
-      fontSize: 44,
+    headlineLarge: GoogleFonts.cormorantGaramond(
+      fontSize: 52,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
-      height: 1.1,
-      letterSpacing: -1.0,
+      height: 1.15,
+      letterSpacing: -0.5,
     ),
-    headlineMedium: GoogleFonts.dmSans(
+    headlineMedium: GoogleFonts.cormorantGaramond(
+      fontSize: 38,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.15,
+      letterSpacing: -0.2,
+    ),
+    headlineSmall: GoogleFonts.cormorantGaramond(
       fontSize: 28,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
-      height: 1.2,
-      letterSpacing: -0.6,
+      height: 1.15,
+      letterSpacing: 0,
     ),
-    headlineSmall: GoogleFonts.dmSans(
+    titleLarge: GoogleFonts.cormorantGaramond(
       fontSize: 22,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
-      letterSpacing: -0.4,
-    ),
-    titleLarge: GoogleFonts.dmSans(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink,
-      letterSpacing: -0.2,
+      height: 1.15,
+      letterSpacing: 0,
     ),
     titleMedium: GoogleFonts.dmSans(
       fontSize: 15,
@@ -72,7 +75,7 @@ ThemeData buildAppTheme() {
   );
 
   // Fixed-width digits everywhere so amounts line up in columns.
-  const tabular = [FontFeature.tabularFigures()];
+  const tabular = [FontFeature.tabularFigures(), FontFeature.liningFigures()];
   TextStyle? tab(TextStyle? style) => style?.copyWith(fontFeatures: tabular);
   final appTextTheme = textTheme.copyWith(
     displayLarge: tab(textTheme.displayLarge),
@@ -92,7 +95,7 @@ ThemeData buildAppTheme() {
     labelSmall: tab(textTheme.labelSmall),
   );
 
-  const radius = 8.0;
+  const radius = 10.0;
   final roundedShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(radius),
   );
@@ -103,7 +106,7 @@ ThemeData buildAppTheme() {
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
-      primary: AppColors.primary,
+      primary: AppColors.secondary,
       secondary: AppColors.secondary,
       surface: AppColors.card,
     ),
@@ -149,11 +152,11 @@ ThemeData buildAppTheme() {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      titleTextStyle: GoogleFonts.dmSans(
-        fontSize: 22,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      titleTextStyle: GoogleFonts.cormorantGaramond(
+        fontSize: 28,
         fontWeight: FontWeight.w700,
         color: AppColors.ink,
       ),
@@ -217,7 +220,7 @@ ThemeData buildAppTheme() {
     iconTheme: const IconThemeData(color: AppColors.ink),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.surfaceTint,
+      fillColor: AppColors.card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       hintStyle: GoogleFonts.dmSans(color: AppColors.secondary, fontSize: 14),
       labelStyle: GoogleFonts.dmSans(
@@ -249,7 +252,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.ink,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.goldLight,
         disabledBackgroundColor: AppColors.border,
         shape: roundedShape,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -272,7 +275,7 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.ink,
-        side: const BorderSide(color: AppColors.border),
+        side: const BorderSide(color: AppColors.primary),
         shape: roundedShape,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         textStyle: GoogleFonts.dmSans(

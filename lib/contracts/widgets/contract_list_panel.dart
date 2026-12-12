@@ -153,7 +153,7 @@ class _ContractRowState extends State<_ContractRow> {
           color: _hovered
               ? AppColors.surfaceTint.withValues(alpha: 0.6)
               : AppColors.canvas,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: _hovered ? AppColors.border : Colors.transparent,
           ),
@@ -162,7 +162,7 @@ class _ContractRowState extends State<_ContractRow> {
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
@@ -171,7 +171,7 @@ class _ContractRowState extends State<_ContractRow> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
                       AppIcons.fileText,

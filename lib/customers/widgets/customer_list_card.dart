@@ -98,7 +98,7 @@ class _CustomerRowState extends State<_CustomerRow> {
               : _hovered
               ? AppColors.surfaceTint.withValues(alpha: 0.6)
               : AppColors.canvas,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: _hovered ? AppColors.border : Colors.transparent,
           ),
@@ -107,7 +107,7 @@ class _CustomerRowState extends State<_CustomerRow> {
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(

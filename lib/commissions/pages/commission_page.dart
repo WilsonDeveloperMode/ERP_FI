@@ -209,7 +209,7 @@ class _CommissionPageState extends State<CommissionPage> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

@@ -105,7 +105,7 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,

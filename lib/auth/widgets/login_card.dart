@@ -25,29 +25,38 @@ class LoginCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(32, 32, 32, 32),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
             child: Image.asset(
-              'assets/images/francis-interior-logo.png',
-              height: 72,
+              'assets/images/francis-crest.png',
+              height: 128,
               fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              semanticLabel: 'Francis Interior',
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Center(
+            child: SizedBox(
+              width: 48,
+              child: Divider(color: AppColors.primary, height: 1),
             ),
           ),
           const SizedBox(height: 28),
-          Text('Sign in', style: theme.textTheme.headlineSmall),
+          Text(
+            'Sign in',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium,
+          ),
           const SizedBox(height: 4),
           Text(
             'Use the email and password from your admin.',
+            textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 24),
@@ -89,14 +98,15 @@ class LoginCard extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.goldLight,
                       ),
                     )
                   : Text(
                       'Login',
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.goldLight,
                         fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
                       ),
                     ),
             ),

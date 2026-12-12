@@ -172,7 +172,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -489,7 +489,7 @@ class _Message extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [

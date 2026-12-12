@@ -63,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
           }
           return Column(
             children: [
-              const SizedBox(height: 200, child: _HeroPhoto(compact: true)),
+              const SizedBox(height: 230, child: _HeroPhoto(compact: true)),
               Expanded(child: SafeArea(top: false, child: form)),
             ],
           );
@@ -123,7 +123,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// A Francis Interior project photo with the brand line on top.
+/// The Francis Interior showroom. The sign in the photo carries the name,
+/// so nothing is written on top of it.
 class _HeroPhoto extends StatelessWidget {
   const _HeroPhoto({this.compact = false});
 
@@ -131,66 +132,27 @@ class _HeroPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/images/login-hero.jpg',
-          fit: BoxFit.cover,
-          alignment: const Alignment(0.2, 0),
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border(
+          right: compact
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.primary, width: 3),
+          bottom: compact
+              ? const BorderSide(color: AppColors.primary, width: 3)
+              : BorderSide.none,
         ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x33000000), Color(0xCC1E1915)],
-            ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.all(compact ? 20 : 48),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Row(
-                children: [
-                  Container(width: 24, height: 1.5, color: AppColors.primary),
-                  const SizedBox(width: 12),
-                  Text(
-                    'FRANCIS INTERIOR',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.primary,
-                      letterSpacing: 2.4,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: compact ? 8 : 14),
-              Text(
-                'Management System',
-                style:
-                    (compact
-                            ? theme.textTheme.headlineSmall
-                            : theme.textTheme.headlineLarge)
-                        ?.copyWith(color: Colors.white),
-              ),
-              if (!compact) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Customers, contracts, payments and commission in one place.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.75),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+      ),
+      child: Image.asset(
+        'assets/images/storefront.jpg',
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        // Keeps the sign in view however the photo is cropped.
+        alignment: Alignment(-0.05, compact ? -0.1 : 0),
+        semanticLabel: 'Francis Interior showroom',
+      ),
     );
   }
 }

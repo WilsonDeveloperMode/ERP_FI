@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:erp_fi/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
 import 'package:erp_fi/contracts/models/contract_record.dart';
@@ -33,7 +32,7 @@ class ContractDetailPanel extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: const Text(
                 'No contract selected yet. Pick one from the list or create a new contract from a customer.',
@@ -77,9 +76,17 @@ class ContractDetailPanel extends StatelessWidget {
             _DetailCard(
               title: 'Scope of Work',
               child: Column(
-                children: selectedContract.sections
-                    .map((section) => _SectionBlock(section: section))
-                    .toList(),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...selectedContract.sections.map(
+                    (section) => _SectionBlock(section: section),
+                  ),
+                  Text(
+                    'Grand total  ${formatRupiah(selectedContract.totalAmount)}',
+                    textAlign: TextAlign.right,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
               ),
             ),
           ],
@@ -129,7 +136,7 @@ class _DetailCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,65 +157,125 @@ class _SectionBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final notes = section.sectionNotes
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            section.title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: AppColors.ink,
-              fontWeight: FontWeight.w700,
+          Container(
+            color: AppColors.sectionBand,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text(
+              section.title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: AppColors.ink,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          ...section.lineItems.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Icon(
-                      AppIcons.circleFill,
-                      size: 7,
-                      color: AppColors.primary,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Column(
+              children: [
+                for (final item in section.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 56,
+                          child: Text(
+                            [
+                              item.quantity,
+                              item.unit,
+                            ].where((part) => part.isNotEmpty).join(' '),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            item.description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          item.amount > 0 ? formatRupiah(item.amount) : '',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(item)),
+              ],
+            ),
+          ),
+          if (section.finish.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                'Finish / Option: ${section.finish}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          if (notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Note',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final note in notes)
+                    Text(
+                      '*) $note',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                 ],
               ),
             ),
-          ),
-          if (section.finish.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              'Finish / Option: ${section.finish}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
+          if (section.subtotal > 0)
+            Container(
+              color: AppColors.canvas,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                'Sub total  ${formatRupiah(section.subtotal)}',
+                textAlign: TextAlign.right,
+                style: theme.textTheme.titleSmall,
               ),
             ),
-          ],
-          if (section.sectionNotes.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              section.sectionNotes,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
         ],
       ),
     );

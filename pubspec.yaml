@@ -66,9 +66,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/francis-interior-logo.png
-    - assets/images/francis-interior-icon.png
-    - assets/images/login-hero.jpg
+    - assets/images/francis-crest.png
+    - assets/images/storefront.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

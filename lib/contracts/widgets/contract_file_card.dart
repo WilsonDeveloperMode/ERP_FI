@@ -50,7 +50,7 @@ class _ContractFileCardState extends State<ContractFileCard> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [

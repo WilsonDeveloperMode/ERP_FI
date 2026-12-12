@@ -1,24 +1,69 @@
 import 'package:erp_fi/shared/formatters.dart';
 
+/// One priced line under a section, e.g.
+/// `1 ls | Pintu Sliding Uk. (125,5x304,5) ... | Rp 58.000.000`.
+class ContractLineItem {
+  const ContractLineItem({
+    this.quantity = '',
+    this.unit = '',
+    required this.description,
+    this.amount = 0,
+  });
+
+  /// Kept as text so "1", "2,5" or "" all work.
+  final String quantity;
+
+  /// "ls", "unit", "m2" ...
+  final String unit;
+  final String description;
+  final double amount;
+
+  factory ContractLineItem.fromJson(Object? value) {
+    // Older contracts stored each line as plain text.
+    if (value is! Map) {
+      return ContractLineItem(description: value?.toString() ?? '');
+    }
+    return ContractLineItem(
+      quantity: (value['quantity'] ?? '').toString(),
+      unit: (value['unit'] as String?) ?? '',
+      description: (value['description'] as String?) ?? '',
+      amount: parseNumeric(value['amount']),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'quantity': quantity,
+    'unit': unit,
+    'description': description,
+    'amount': amount,
+  };
+}
+
+/// A heading group in the offer (the green bar), e.g. "Kamar Bagus",
+/// with its own lines and notes.
 class ContractSection {
   const ContractSection({
     required this.title,
-    required this.lineItems,
+    required this.items,
     this.finish = '',
     this.sectionNotes = '',
   });
 
   final String title;
-  final List<String> lineItems;
+  final List<ContractLineItem> items;
   final String finish;
+
+  /// Free text, one note per line ("Finishing duco milesi", ...).
   final String sectionNotes;
+
+  double get subtotal => items.fold(0, (sum, item) => sum + item.amount);
 
   factory ContractSection.fromMap(Map<String, dynamic> map) {
     final rawItems = map['line_items'] as List<dynamic>? ?? const [];
 
     return ContractSection(
       title: (map['title'] as String?) ?? '',
-      lineItems: rawItems.map((item) => item.toString()).toList(),
+      items: rawItems.map(ContractLineItem.fromJson).toList(),
       finish: (map['finish'] as String?) ?? '',
       sectionNotes: (map['section_notes'] as String?) ?? '',
     );
@@ -27,7 +72,7 @@ class ContractSection {
   Map<String, dynamic> toMap() {
     return {
       'title': title,
-      'line_items': lineItems,
+      'line_items': items.map((item) => item.toMap()).toList(),
       'finish': finish,
       'section_notes': sectionNotes,
     };
@@ -177,9 +222,9 @@ class ContractRecord {
       commissionPool: parseNumeric(map['commission_pool']),
       createdBy: map['created_by'] as String?,
       picId: map['pic_id'] as String?,
-      picName:
-          ((map['pic'] as Map<String, dynamic>?)?['full_name'] as String?) ??
-          '',
+      picName: formatPersonName(
+        (map['pic'] as Map<String, dynamic>?)?['full_name'] as String?,
+      ),
     );
   }
 

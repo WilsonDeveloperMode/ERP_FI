@@ -3,6 +3,7 @@ import 'package:erp_fi/theme/app_icons.dart';
 
 import 'package:erp_fi/commissions/models/commission_models.dart';
 import 'package:erp_fi/contracts/models/contract_record.dart';
+import 'package:erp_fi/contracts/widgets/contract_sections_editor.dart';
 import 'package:erp_fi/customers/models/customer.dart';
 import 'package:erp_fi/shared/data/file_storage.dart';
 import 'package:erp_fi/shared/formatters.dart';
@@ -50,6 +51,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   late List<Customer> _availableCustomers;
   Customer? _selectedCustomer;
   String? _picId;
+  List<ContractSection> _sections = const [];
   PickedUpload? _pickedFile;
   String _selectedStatus = ContractRecord.statuses.first;
   String? _customerError;
@@ -88,12 +90,12 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 820),
+        constraints: const BoxConstraints(maxWidth: 860, maxHeight: 900),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
           child: _availableCustomers.isEmpty
@@ -151,13 +153,24 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              RupiahField(
-                                controller: _valueController,
-                                label: 'Contract value',
-                                validator: (value) =>
-                                    value == null || value <= 0
-                                    ? 'Enter the contract value.'
-                                    : null,
+                              ContractSectionsEditor(
+                                initialSections: _sections,
+                                onChanged: _onSectionsChanged,
+                              ),
+                              const SizedBox(height: 16),
+                              IgnorePointer(
+                                ignoring: _valueFromSections,
+                                child: RupiahField(
+                                  controller: _valueController,
+                                  label: 'Contract value (Grand total)',
+                                  helperText: _valueFromSections
+                                      ? 'Total of all section lines.'
+                                      : null,
+                                  validator: (value) =>
+                                      value == null || value <= 0
+                                      ? 'Enter the contract value.'
+                                      : null,
+                                ),
                               ),
                               const SizedBox(height: 16),
                               DropdownButtonFormField<String>(
@@ -254,9 +267,25 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
     _projectTitleController.text = initialContract.projectTitle;
     _picId = _staffIdOrNull(initialContract.picId);
     _valueController.text = RupiahField.format(initialContract.totalAmount);
+    _sections = initialContract.sections;
     _selectedStatus = ContractRecord.statuses.contains(initialContract.status)
         ? initialContract.status
         : ContractRecord.statuses.first;
+  }
+
+  /// When any line has an amount, the contract value is their total.
+  bool get _valueFromSections => _sectionsTotal > 0;
+
+  double get _sectionsTotal =>
+      _sections.fold(0, (sum, section) => sum + section.subtotal);
+
+  void _onSectionsChanged(List<ContractSection> sections) {
+    setState(() {
+      _sections = sections;
+      if (_valueFromSections) {
+        _valueController.text = RupiahField.format(_sectionsTotal);
+      }
+    });
   }
 
   Widget _buildFileField(BuildContext context) {
@@ -282,7 +311,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: AppColors.canvas,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _fileError == null ? AppColors.border : AppColors.danger,
             ),
@@ -332,14 +361,14 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
         ),
         const SizedBox(height: 8),
         InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           onTap: _pickCustomer,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _customerError == null
                     ? AppColors.border
@@ -487,7 +516,10 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
       subject: projectTitle,
       projectTitle: projectTitle,
       status: _selectedStatus,
-      totalAmount: parseRupiahInput(_valueController.text),
+      sections: _sections,
+      totalAmount: _valueFromSections
+          ? _sectionsTotal
+          : parseRupiahInput(_valueController.text),
     );
 
     Navigator.of(
@@ -564,7 +596,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -604,7 +636,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           color: AppColors.canvas,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Text('No customers match your search.'),
                       )
@@ -617,7 +649,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                               customer.id == widget.selectedCustomerId;
 
                           return InkWell(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(14),
                             onTap: () => Navigator.of(context).pop(customer),
                             child: Container(
                               padding: const EdgeInsets.all(16),
@@ -625,7 +657,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                                 color: isSelected
                                     ? AppColors.surfaceTint
                                     : AppColors.canvas,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: isSelected
                                       ? AppColors.primary

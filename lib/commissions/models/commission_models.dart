@@ -65,7 +65,7 @@ class CommissionShare {
       contractStatus: (map['contract_status'] as String?) ?? '',
       commissionPool: parseNumeric(map['commission_pool']),
       staffId: map['staff_id'] as String,
-      staffName: (map['staff_name'] as String?) ?? '',
+      staffName: formatPersonName(map['staff_name'] as String?),
       department: map['department'] as String?,
       responsibility: (map['responsibility'] as String?) ?? '',
       commissionPercent: parseNumeric(map['commission_percent']),
@@ -123,7 +123,7 @@ class StaffMember {
   factory StaffMember.fromMap(Map<String, dynamic> map) {
     return StaffMember(
       id: map['id'] as String,
-      fullName: (map['full_name'] as String?) ?? '',
+      fullName: formatPersonName(map['full_name'] as String?),
       department: map['department'] as String?,
     );
   }

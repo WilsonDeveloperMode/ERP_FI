@@ -52,25 +52,23 @@ class ErpSidebar extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    height: 84,
-                    child: Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 180),
-                        child: Image.asset(
-                          rail
-                              ? 'assets/images/francis-interior-icon.png'
-                              : 'assets/images/francis-interior-logo.png',
-                          key: ValueKey(rail),
-                          height: rail ? 40 : 52,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: rail ? 84 : 132,
+                    padding: EdgeInsets.symmetric(vertical: rail ? 16 : 18),
+                    child: Image.asset(
+                      'assets/images/francis-crest.png',
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.medium,
+                      semanticLabel: 'Francis Interior',
                     ),
                   ),
-                  Divider(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    height: 1,
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: rail ? 14 : 24),
+                    child: Divider(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                      height: 1,
+                    ),
                   ),
                   Expanded(
                     child: ListView(
@@ -131,7 +129,7 @@ class ErpSidebar extends StatelessWidget {
                     overflow: TextOverflow.clip,
                     softWrap: false,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.42),
+                      color: AppColors.goldLight.withValues(alpha: 0.65),
                       fontSize: 11,
                       letterSpacing: 1.2,
                     ),
@@ -188,7 +186,7 @@ class _SidebarTileState extends State<_SidebarTile> {
     final icon = Icon(
       selected ? (item.selectedIcon ?? item.icon) : item.icon,
       size: 20,
-      color: selected ? AppColors.primary : foreground,
+      color: selected ? AppColors.goldLight : foreground,
     );
 
     final tile = AnimatedContainer(
@@ -197,11 +195,16 @@ class _SidebarTileState extends State<_SidebarTile> {
       padding: EdgeInsets.symmetric(horizontal: widget.rail ? 0 : 12),
       decoration: BoxDecoration(
         color: selected
-            ? Colors.white.withValues(alpha: 0.1)
+            ? AppColors.primary.withValues(alpha: 0.16)
             : _hovered
             ? Colors.white.withValues(alpha: 0.05)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: selected
+              ? AppColors.primary.withValues(alpha: 0.55)
+              : Colors.transparent,
+        ),
       ),
       child: widget.rail
           ? Center(child: icon)
@@ -242,15 +245,6 @@ class _SidebarTileState extends State<_SidebarTile> {
                       ),
                     ),
                   ),
-                if (selected)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
               ],
             ),
     );
@@ -261,7 +255,7 @@ class _SidebarTileState extends State<_SidebarTile> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           onTap: widget.onTap,
           child: tile,
         ),
@@ -309,7 +303,7 @@ class _UserFooter extends StatelessWidget {
       backgroundColor: AppColors.primary,
       child: Text(
         initials.isEmpty ? '?' : initials,
-        style: theme.textTheme.labelLarge?.copyWith(color: Colors.white),
+        style: theme.textTheme.labelLarge?.copyWith(color: AppColors.ink),
       ),
     );
     final signOut = IconButton(

@@ -111,16 +111,13 @@ class _DashboardOverviewPageState extends State<DashboardOverviewPage> {
 
   static String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 11) {
+    if (hour < 12) {
       return 'Good morning';
     }
-    if (hour < 15) {
+    if (hour < 17) {
       return 'Good afternoon';
     }
-    if (hour < 19) {
-      return 'Good evening';
-    }
-    return 'Good night';
+    return 'Good evening';
   }
 }
 
@@ -342,7 +339,7 @@ class _DueRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
         child: Row(
@@ -352,7 +349,7 @@ class _DueRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
                 children: [

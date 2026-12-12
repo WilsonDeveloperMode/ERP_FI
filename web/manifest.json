@@ -1,11 +1,11 @@
 {
-    "name": "erp_fi",
-    "short_name": "erp_fi",
+    "name": "Francis Interior ERP",
+    "short_name": "Francis",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#231E1D",
+    "theme_color": "#231E1D",
+    "description": "Francis Interior management system",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

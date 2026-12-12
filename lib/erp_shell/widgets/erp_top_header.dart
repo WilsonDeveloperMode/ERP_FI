@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:erp_fi/theme/app_icons.dart';
 
@@ -48,7 +50,10 @@ class ErpTopHeader extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 20, height: 1.5, color: AppColors.primary),
+            Transform.rotate(
+              angle: math.pi / 4,
+              child: Container(width: 6, height: 6, color: AppColors.primary),
+            ),
             const SizedBox(width: 10),
             Text(
               title.toUpperCase(),

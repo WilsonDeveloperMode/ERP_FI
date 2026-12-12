@@ -1,3 +1,5 @@
+import 'package:erp_fi/shared/formatters.dart';
+
 enum AppRole {
   admin,
   finance,
@@ -34,7 +36,10 @@ class AppProfile {
   /// Admin and finance can see and edit every contract, payment and commission.
   bool get isManager => role == AppRole.admin || role == AppRole.finance;
 
-  String get displayName => fullName.isEmpty ? 'Staff' : fullName;
+  String get displayName {
+    final name = formatPersonName(fullName);
+    return name.isEmpty ? 'Staff' : name;
+  }
 
   factory AppProfile.fromMap(Map<String, dynamic> map) {
     return AppProfile(

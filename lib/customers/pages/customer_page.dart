@@ -339,7 +339,7 @@ class _CustomerListLoadingState extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 color: AppColors.surfaceTint.withValues(alpha: opacity),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             const SizedBox(height: 18),
@@ -351,8 +351,8 @@ class _CustomerListLoadingState extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFCFAF7),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.heroTop,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

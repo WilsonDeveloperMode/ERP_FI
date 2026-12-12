@@ -146,7 +146,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.canvas,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 widget.isManager
@@ -190,7 +190,7 @@ class _ContractCommissionPanelState extends State<ContractCommissionPanel> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

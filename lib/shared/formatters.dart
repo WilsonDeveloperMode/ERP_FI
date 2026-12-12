@@ -70,3 +70,14 @@ String formatRupiahCompact(num value) {
 
 String formatLongDate(DateTime value) =>
     DateFormat('EEEE, d MMMM yyyy').format(value);
+
+/// Capitalises each word of a person's name, so "wilson sugiharto" shows as
+/// "Wilson Sugiharto". The rest of each word is left as typed.
+String formatPersonName(String? name) {
+  final trimmed = (name ?? '').trim();
+  if (trimmed.isEmpty) return '';
+  return trimmed
+      .split(RegExp(r'\s+'))
+      .map((w) => w[0].toUpperCase() + w.substring(1))
+      .join(' ');
+}
